@@ -28,7 +28,7 @@ export const Route = createFileRoute('/settings')({
   component: SettingsPage,
 })
 
-const PROVIDER_ORDER: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'doubao', 'pixai', 'comfyui']
+const PROVIDER_ORDER: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'pixai', 'comfyui']
 
 function SettingsPage() {
   const { apiConfig, updateApiConfig, updateProviderConfig, comfyConnection } = useStudio()
@@ -71,18 +71,21 @@ function SettingsPage() {
       />
 
       {/* 五大协议切换标签 */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PROVIDER_ORDER.map((id) => {
           const itemMeta = PROVIDER_META[id]
           const isActive = pid === id
           const hasKey =
             id === 'comfyui'
               ? Boolean(apiConfig.providers.comfyui.baseUrl.trim())
-              : Boolean(apiConfig.providers[id].apiKey.trim())
+              : id === 'agent'
+                ? Boolean(apiConfig.providers.agent.apiKey.trim() || apiConfig.providers.qwen.apiKey.trim())
+                : Boolean(apiConfig.providers[id].apiKey.trim())
           return (
             <button
               key={id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => updateApiConfig({ activeProvider: id })}
               className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                 isActive
@@ -167,13 +170,16 @@ function SettingsPage() {
               placeholder={
                 pid === 'comfyui'
                   ? t('本地 ComfyUI 无需填写，远程鉴权可填 Token')
-                  : t('输入 API Key（仅保存在本地浏览器）')
+                  : pid === 'agent'
+                    ? t('留空则使用 Qwen 里保存的按量付费 Key')
+                    : t('输入 API Key（仅保存在本地浏览器）')
               }
               className="pr-10"
             />
             <button
               type="button"
               onClick={() => setShowKey((s) => !s)}
+              aria-label={showKey ? t('隐藏 API Key') : t('显示 API Key')}
               className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               {showKey ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
@@ -181,7 +187,7 @@ function SettingsPage() {
           </div>
         </Field>
 
-        {pid !== 'comfyui' && (
+        {pid !== 'comfyui' && pid !== 'agent' && (
           <Field label={t('默认模型 ID')}>
             <Select
               value={pCfg.model}
@@ -201,7 +207,7 @@ function SettingsPage() {
           </Field>
         )}
 
-        {pid !== 'comfyui' && pCfg.model === 'custom' && (
+        {pid !== 'comfyui' && pid !== 'agent' && pCfg.model === 'custom' && (
           <Field label={t('自定义模型 ID')}>
             <Input
               value={pCfg.customModel}
@@ -219,9 +225,10 @@ function SettingsPage() {
 
       {/* 全局传输设置 */}
       {pid === 'pixai' && <p className="text-sm text-muted-foreground">{t('支持 Tsubaki.3 和 Tsubaki.3 Flash，每次输出一张。人像、服装、姿势各一图，按原始图片上传；默认启用本站代理。Key 随请求发送到本站代理与 PixAI，请仅在可信部署上使用。')}</p>}
+      {pid === 'agent' && <p className="text-sm text-muted-foreground">{t('走 Agent 开发额度的图片工具，不走 Qwen 模型调用。一张参考图用图像编辑，多张用多图融合。图库图片会映射到公开图库地址；上传的本地图片和拼图会转成 Base64 后提交。失败时不会改用模型调用额度。Key 留空时使用 Qwen 的按量付费 Key，不要填 Token Plan 的专属 Key。提示词超过 800 字会停止，避免被接口截断。')}</p>}
       {pid !== 'comfyui' && (
         <Section title={t('全局请求选项')}>
-          {pid !== 'pixai' && <Field label={t('参考图传参方式')}>
+          {pid !== 'pixai' && pid !== 'agent' && <Field label={t('参考图传参方式')}>
             <Select
               value={apiConfig.imagePassMode}
               onValueChange={(v) => updateApiConfig({ imagePassMode: v as ImagePassMode })}

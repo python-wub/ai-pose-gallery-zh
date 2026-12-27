@@ -119,7 +119,7 @@ export const handleProxy = async (context: { request: Request; env?: ProxyEnv })
   }
 
   const forwardHeaders = new Headers()
-  for (const key of ['content-type', 'authorization', 'x-goog-api-key', 'x-dashscope-async']) {
+  for (const key of ['content-type', 'authorization', 'accept', 'mcp-session-id', 'mcp-protocol-version', 'x-goog-api-key', 'x-dashscope-async']) {
     const val = request.headers.get(key)
     if (val) forwardHeaders.set(key, val)
   }
@@ -148,6 +148,7 @@ export const handleProxy = async (context: { request: Request; env?: ProxyEnv })
         'Content-Type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
         ...(upstream.headers.has('retry-after') ? { 'Retry-After': upstream.headers.get('retry-after')! } : {}),
+        ...(upstream.headers.has('mcp-session-id') ? { 'Mcp-Session-Id': upstream.headers.get('mcp-session-id')! } : {}),
       },
     })
   } catch (err) {

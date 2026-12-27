@@ -60,7 +60,7 @@ export const Route = createFileRoute('/character-studio')({
 })
 
 const MY_SHEETS_IDB_KEY = 'pose_atlas_my_character_sheets_v1'
-const SUPPORTED_PROVIDERS: CharacterSheetProviderId[] = ['gpt', 'gemini', 'qwen', 'doubao']
+const SUPPORTED_PROVIDERS: CharacterSheetProviderId[] = ['gpt', 'gemini', 'qwen', 'agent', 'doubao']
 
 interface RefImageItem {
   id: string
@@ -193,7 +193,7 @@ function CharacterStudioPage() {
   const providerCfg = apiConfig.providers[provider]
   const providerMeta = PROVIDER_META[provider]
   const activeModel = providerCfg.model === 'custom' ? providerCfg.customModel.trim() : providerCfg.model
-  const hasApiKey = Boolean(providerCfg.apiKey.trim())
+  const hasApiKey = Boolean(provider === 'agent' ? (providerCfg.apiKey.trim() || apiConfig.providers.qwen.apiKey.trim()) : providerCfg.apiKey.trim())
 
   const updateDraft = <K extends keyof CharacterSheetDraft>(key: K, value: CharacterSheetDraft[K]) => {
     if (key !== 'template' && key !== 'promptLang' && key !== 'notes') {
@@ -819,7 +819,7 @@ function CharacterStudioPage() {
                     {SUPPORTED_PROVIDERS.map((pid) => (
                       <SelectItem key={pid} value={pid}>
                         {t(PROVIDER_META[pid].name)}
-                        {apiConfig.providers[pid].apiKey.trim() ? '' : ` (${t('未配 Key')})`}
+                        {(pid === 'agent' ? (apiConfig.providers.agent.apiKey.trim() || apiConfig.providers.qwen.apiKey.trim()) : apiConfig.providers[pid].apiKey.trim()) ? '' : ` (${t('未配 Key')})`}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -84,6 +84,16 @@ export const PROVIDER_META: Record<
       { value: 'custom', label: '自定义模型 ID' },
     ],
   },
+  agent: {
+    id: 'agent',
+    name: 'Agent 开发额度',
+    shortName: 'Agent',
+    defaultBaseUrl: 'https://dashscope.aliyuncs.com',
+    docUrl: 'https://platform.qianwenai.com/docs/token-plan/personal/token-plan-harness-benefits',
+    models: [
+      { value: 'auto', label: '按参考图自动选择工具' },
+    ],
+  },
   qwen: {
     id: 'qwen',
     name: '阿里云百炼 Qwen',

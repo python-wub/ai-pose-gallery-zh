@@ -773,6 +773,11 @@ const dict: Record<string, string> = {
   "生成的角色卡会自动保存在本地浏览器中，随时可一键送去合成台配姿势。": "Generated character sheets are saved locally in your browser and can be sent to Studio with one click.",
   "未命名角色": "Untitled Character",
   "删除角色卡": "Delete character card",
+  "留空则使用 Qwen 里保存的按量付费 Key": "Leave blank to use the pay-as-you-go key saved for Qwen",
+  "隐藏 API Key": "Hide API Key",
+  "显示 API Key": "Show API Key",
+  "走 Agent 开发额度的图片工具，不走 Qwen 模型调用。一张参考图用图像编辑，多张用多图融合。图库图片会映射到公开图库地址；上传的本地图片和拼图会转成 Base64 后提交。失败时不会改用模型调用额度。Key 留空时使用 Qwen 的按量付费 Key，不要填 Token Plan 的专属 Key。提示词超过 800 字会停止，避免被接口截断。": "Uses the Agent development quota image tools, not Qwen model calls. One reference image uses image editing; multiple references use image fusion. Gallery images are mapped to public gallery URLs. Uploaded local images and stitched sheets are converted to Base64 before submission. If the key is blank, the Qwen pay-as-you-go key is used. Do not enter a Token Plan key. Prompts longer than 800 characters stop instead of being truncated.",
+  "按参考图自动选择工具": "Choose the tool from the reference images",
 }
 
 export default dict

@@ -1,4 +1,5 @@
 import { generateWithPixAi, type PreparedPixAiGeneration } from './pixai'
+import { generateWithAgentQuota, resolveAgentApiKey } from './agentQuota'
 import type { ApiConfig, ImageProviderId, RecipeState } from '@/types/gallery'
 import { resolveGptSize } from '@/lib/gptImageSizes'
 import { getGptInputFidelity } from '@/lib/gptImageCapabilities'
@@ -878,7 +879,11 @@ export async function generateCharacterImage(params: {
   const pCfg = config.providers[provider]
   const apiKey = pCfg.apiKey.trim()
 
-  if (provider !== 'comfyui' && !apiKey) {
+  if (provider === 'agent') {
+    if (!resolveAgentApiKey(config)) {
+      throw new Error('请先配置 Agent 开发额度的 API Key，或先在 Qwen 里保存按量付费 Key')
+    }
+  } else if (provider !== 'comfyui' && !apiKey) {
     throw new Error(`请先配置 ${PROVIDER_META[provider].name} 的 API Key`)
   }
 
@@ -897,6 +902,20 @@ export async function generateCharacterImage(params: {
 
   if (!rawSources.length) {
     throw new Error('请先选择或上传至少 1 张参考图')
+  }
+
+  if (provider === 'agent') {
+    // 拼图是浏览器里临时合成的 data URL，交给 Agent 额度时按 Base64 提交
+    const agentSources = config.sendStitchedSheet
+      ? [...rawSources, await stitchRecipeCanvas(recipe)]
+      : rawSources
+    return generateWithAgentQuota({
+      config,
+      prompt,
+      referenceSources: agentSources,
+      signal: params.signal,
+      fetchImpl: smartFetch,
+    })
   }
 
   const model = pCfg.model === 'custom' ? pCfg.customModel.trim() : pCfg.model
@@ -1217,7 +1236,7 @@ export async function generateCharacterImage(params: {
   return { imageUrl, modelUsed: model, providerUsed: provider }
 }
 
-export type CharacterSheetProviderId = 'gpt' | 'gemini' | 'qwen' | 'doubao'
+export type CharacterSheetProviderId = 'gpt' | 'gemini' | 'qwen' | 'doubao' | 'agent'
 
 export interface GenerateCharacterSheetParams {
   provider: CharacterSheetProviderId
@@ -1237,9 +1256,17 @@ export async function generateCharacterSheetImage(
 ): Promise<GenerationResult> {
   const { provider, prompt, referenceUrls, aspectRatio, gptSize, config } = params
   const pCfg = config.providers[provider]
-  const apiKey = pCfg.apiKey.trim()
+  const apiKey = provider === 'agent' ? resolveAgentApiKey(config) : pCfg.apiKey.trim()
   if (!apiKey) {
     throw new Error(`请先在 API 接口配置中填写 ${PROVIDER_META[provider].name} 的 API Key`)
+  }
+  if (provider === 'agent') {
+    return generateWithAgentQuota({
+      config,
+      prompt,
+      referenceSources: referenceUrls,
+      fetchImpl: smartFetch,
+    })
   }
   const model = pCfg.model === 'custom' ? pCfg.customModel.trim() : pCfg.model
   if (!model) {

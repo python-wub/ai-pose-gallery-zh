@@ -85,7 +85,7 @@ export const Route = createFileRoute('/studio')({
   component: StudioPage,
 })
 
-const PROVIDER_LIST: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'doubao', 'pixai', 'comfyui']
+const PROVIDER_LIST: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'pixai', 'comfyui']
 
 function StudioPage() {
   const {
@@ -1582,6 +1582,7 @@ function StudioPage() {
 
                 {activeProvider !== 'comfyui' && activeProvider !== 'pixai' && (
                   <>
+                    {activeProvider !== 'agent' && (
                     <Field label={t('图片传参方式')}>
                       <Select
                         value={apiConfig.imagePassMode}
@@ -1596,6 +1597,7 @@ function StudioPage() {
                         </SelectContent>
                       </Select>
                     </Field>
+                    )}
 
                     <Field label={t('附带合成拼图')}>
                       <div className="flex h-9 items-center justify-between rounded-xl border bg-background px-3">
@@ -1603,6 +1605,7 @@ function StudioPage() {
                           {apiConfig.sendStitchedSheet ? t('同时发送拼图') : t('仅发单图序列')}
                         </span>
                         <Switch
+                          aria-label={t('附带合成拼图')}
                           checked={apiConfig.sendStitchedSheet}
                           onCheckedChange={(v) => updateApiConfig({ sendStitchedSheet: v })}
                         />
