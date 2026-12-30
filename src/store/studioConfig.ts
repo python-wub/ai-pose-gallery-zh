@@ -4,7 +4,7 @@ import { PROVIDER_META, DEFAULT_COMFY_PRESET, COMFYUI_WORKFLOW_TEMPLATES, DEFAUL
 const COMFY_CONFIG_VERSION = 3
 
 export const shouldEnableProxyByDefault = (provider?: ImageProviderId) =>
-  provider === 'qwen' || provider === 'doubao' || provider === 'pixai' || provider === 'agent'
+  provider === 'qwen' || provider === 'doubao' || provider === 'pixai' || provider === 'agent' || provider === 'agnes_cn' || provider === 'agnes_intl'
 
 export const DEFAULT_API_CONFIG: ApiConfig = {
   activeProvider: 'gemini',
@@ -42,6 +42,18 @@ export const DEFAULT_API_CONFIG: ApiConfig = {
       baseUrl: PROVIDER_META.doubao.defaultBaseUrl,
       apiKey: '',
       model: PROVIDER_META.doubao.models[0].value,
+      customModel: '',
+    },
+    agnes_cn: {
+      baseUrl: PROVIDER_META.agnes_cn.defaultBaseUrl,
+      apiKey: '',
+      model: PROVIDER_META.agnes_cn.models[0].value,
+      customModel: '',
+    },
+    agnes_intl: {
+      baseUrl: PROVIDER_META.agnes_intl.defaultBaseUrl,
+      apiKey: '',
+      model: PROVIDER_META.agnes_intl.models[0].value,
       customModel: '',
     },
     comfyui: {
@@ -141,6 +153,8 @@ export function mergeStoredConfig(raw: unknown): ApiConfig {
       agent: { ...DEFAULT_API_CONFIG.providers.agent, ...obj.providers?.agent, model: 'auto', customModel: '' },
       doubao: { ...DEFAULT_API_CONFIG.providers.doubao, ...obj.providers?.doubao },
       pixai: { ...DEFAULT_API_CONFIG.providers.pixai, ...obj.providers?.pixai, model: PIXAI_MODELS.some((entry) => entry.value === obj.providers?.pixai?.model) ? obj.providers!.pixai.model : PIXAI_MODEL, customModel: '' },
+      agnes_cn: { ...DEFAULT_API_CONFIG.providers.agnes_cn, ...obj.providers?.agnes_cn },
+      agnes_intl: { ...DEFAULT_API_CONFIG.providers.agnes_intl, ...obj.providers?.agnes_intl },
       comfyui: comfy.provider,
     },
     gptParams: { ...DEFAULT_API_CONFIG.gptParams, ...obj.gptParams },

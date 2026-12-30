@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils'
 // 设置页的分组卡片
 export function Section({ title, desc, actions, children, className }: { title: string; desc?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className="@container/section min-w-0 rounded-[22px] bg-muted p-4 sm:p-6">
+    <section className="@container/section min-w-0 rounded-[32px] border border-border bg-surface-soft p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="text-lg leading-snug font-semibold">{title}</h2>
           {desc && <p className="mt-1 text-sm text-muted-foreground">{desc}</p>}
         </div>
         {actions && <div className="flex max-w-full flex-wrap items-center gap-1.5 [&>div]:flex-wrap">{actions}</div>}

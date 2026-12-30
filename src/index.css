@@ -35,90 +35,124 @@
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
+    --color-primary-pressed: var(--primary-pressed);
+    --color-secondary-pressed: var(--secondary-pressed);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 16px;
+    --radius-xl: 16px;
+    --radius-2xl: 16px;
+    --radius-3xl: 32px;
+    --radius-4xl: 9999px;
+    --color-selected: var(--selected);
+    --color-selected-foreground: var(--selected-foreground);
+    --color-success: var(--success);
+    --color-success-pale: var(--success-pale);
+    --color-stone: var(--stone);
+    --color-surface-soft: var(--surface-soft);
+    --color-ink: var(--ink);
 }
 
+/* Pinterest 风格参考（Design Atlas · pinterest）：暖奶油色界面衬托参考图，红色只用于主操作与当前导航指示 */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    /* 图表色：1 报纸红（主指标）2 微信绿 3 金色（会员）4 蓝 5 紫 */
-    --chart-1: oklch(0.58 0.19 25);
-    --chart-2: oklch(0.68 0.17 150);
-    --chart-3: oklch(0.76 0.13 75);
-    --chart-4: oklch(0.6 0.15 250);
-    --chart-5: oklch(0.6 0.15 300);
-    --radius: 0.625rem;
-    /* 参考 linux-do/cdk：侧边栏 gray-50 底色、无边框，选中项 gray-100 */
-    --sidebar: rgb(249, 250, 251);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: rgb(243, 244, 246);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: transparent;
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #ffffff;
+    --foreground: #33332e;
+    --card: #ffffff;
+    --card-foreground: #33332e;
+    --popover: #ffffff;
+    --popover-foreground: #33332e;
+    --primary: #e60023;
+    --primary-foreground: #ffffff;
+    --primary-pressed: #cc001f;
+    --secondary: #e5e5e0;
+    --secondary-foreground: #000000;
+    --secondary-pressed: #c8c8c1;
+    --muted: #f6f6f3;
+    --muted-foreground: #62625b;
+    --accent: #f6f6f3;
+    --accent-foreground: #000000;
+    --destructive: #9e0a0a;
+    --border: #dadad3;
+    --input: #c8c8c1;
+    --ring: #435ee5;
+    --ink: #000000;
+    --ink-soft: #211922;
+    --stone: #c8c8c1;
+    --hairline-soft: #e5e5e0;
+    --surface-soft: #fbfbf9;
+    --surface-dark: #262622;
+    --success: #103c25;
+    --success-pale: #c7f0da;
+    /* 选中的筛选 / 分段控件：黑底白字，不用红色 */
+    --selected: #000000;
+    --selected-foreground: #ffffff;
+    --chart-1: #e60023;
+    --chart-2: #103c25;
+    --chart-3: #62625b;
+    --chart-4: #435ee5;
+    --chart-5: #262622;
+    --radius: 16px;
+    --sidebar: #fbfbf9;
+    --sidebar-foreground: #33332e;
+    --sidebar-primary: #000000;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f6f6f3;
+    --sidebar-accent-foreground: #000000;
+    --sidebar-border: #e5e5e0;
+    --sidebar-ring: #435ee5;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.68 0.17 25);
-    --chart-2: oklch(0.74 0.15 150);
-    --chart-3: oklch(0.8 0.12 75);
-    --chart-4: oklch(0.7 0.13 250);
-    --chart-5: oklch(0.7 0.13 300);
-    --sidebar: rgb(31, 41, 55);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: rgb(55, 65, 81);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: transparent;
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #262622;
+    --foreground: #ffffff;
+    --card: #262622;
+    --card-foreground: #ffffff;
+    --popover: #33332e;
+    --popover-foreground: #ffffff;
+    --primary: #e60023;
+    --primary-foreground: #ffffff;
+    --primary-pressed: #cc001f;
+    --secondary: #33332e;
+    --secondary-foreground: #ffffff;
+    --secondary-pressed: #62625b;
+    --muted: #33332e;
+    --muted-foreground: #c8c8c1;
+    --accent: #33332e;
+    --accent-foreground: #ffffff;
+    /* 深红在深色底上对比不足，错误文字改用浅色 */
+    --destructive: #f6f6f3;
+    --border: #62625b;
+    --input: #91918c;
+    --ring: #617bff;
+    --ink: #ffffff;
+    --ink-soft: #e5e5e0;
+    --stone: #62625b;
+    --hairline-soft: #62625b;
+    --surface-soft: #262622;
+    --surface-dark: #262622;
+    --success: #c7f0da;
+    --success-pale: #103c25;
+    --selected: #ffffff;
+    --selected-foreground: #000000;
+    --chart-1: #e60023;
+    --chart-2: #c7f0da;
+    --chart-3: #c8c8c1;
+    --chart-4: #617bff;
+    --chart-5: #dadad3;
+    --sidebar: #262622;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffffff;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #33332e;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #62625b;
+    --sidebar-ring: #617bff;
 }
 
 @layer base {
@@ -143,4 +177,134 @@
 /* 选中菜单加粗 */
 [data-slot="sidebar-menu-button"][data-active="true"] {
   font-weight: 600;
+}
+
+@layer base {
+  body {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    color: var(--ink);
+  }
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+}
+
+/* 焦点：蓝色外圈 + 与底色同色的内间隔 */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 旧的 18–22px 圆角统一到 16 / 32 */
+.rounded-\[18px\],
+.rounded-\[20px\] {
+  border-radius: 16px;
+}
+.rounded-\[22px\] {
+  border-radius: 32px;
+}
+
+/* 卡片不用投影，靠 1px 细边线分层 */
+.shadow-xs,
+.shadow-sm,
+.shadow-md,
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl,
+.shadow-2xs,
+.shadow {
+  --tw-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+
+/* 搜索框：胶囊、暖灰底、48px 高 */
+input.pin-search {
+  height: 48px;
+  border-radius: 9999px;
+  border-color: transparent;
+  background-color: var(--muted);
+  padding-left: 40px;
+  padding-right: 16px;
+  font-size: 16px;
+}
+input.pin-search:focus-visible {
+  background-color: var(--background);
+  border-color: var(--ring);
+}
+
+/* 筛选胶囊 */
+.pin-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.pin-chip[aria-pressed="true"],
+.pin-chip[data-active="true"] {
+  background-color: var(--selected);
+  color: var(--selected-foreground);
+}
+
+/* 侧栏当前项：左侧红色指示条 */
+[data-slot="sidebar-menu-button"] {
+  position: relative;
+  border-radius: 16px;
+}
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  font-weight: 600;
+  background: var(--sidebar-accent);
+  color: var(--ink);
+}
+[data-slot="sidebar-menu-button"][data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 9999px;
+  background: #e60023;
+}
+[data-slot="sidebar"][data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"]::before,
+[data-collapsible="icon"] [data-slot="sidebar-menu-button"][data-active="true"]::before {
+  left: 1px;
+  top: 10px;
+  bottom: 10px;
+}
+
+/* 弹窗：32px 圆角，遮罩代替投影 */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  border-radius: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 触控目标至少 44px（覆盖局部 h-8 / size-8 写法） */
+[data-slot="button"] {
+  min-height: 44px;
+}
+[data-slot="button"][data-size^="icon"] {
+  min-width: 44px;
+  border-radius: 9999px;
+}
+[data-slot="select-trigger"] {
+  min-height: 44px;
 }

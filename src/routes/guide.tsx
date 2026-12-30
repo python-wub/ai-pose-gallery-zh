@@ -51,7 +51,7 @@ function GuidePage() {
           <p>
             <strong className="text-foreground">{t('2. NSFW（18+）敏感内容提示：')}</strong>
             {t('图库中包含部分成人向 3D 素体姿势（全身单人・性感系、双人缠绵）与内衣/性感穿搭参考，旨在服务绘画与动作设计练习。系统默认开启「安全模式 (SFW)」屏蔽上述分类，')}
-            <strong className="text-rose-600 dark:text-rose-400">{t('未满 18 周岁的未成年人严禁关闭安全模式或访问相关内容')}</strong>{t('。')}
+            <strong className="text-destructive underline decoration-destructive/40 underline-offset-2">{t('未满 18 周岁的未成年人严禁关闭安全模式或访问相关内容')}</strong>{t('。')}
           </p>
           <p>
             <strong className="text-foreground">{t('3. 隐私保护与使用者责任归属：')}</strong>
@@ -83,7 +83,7 @@ function GuidePage() {
           <p>
             <strong className="text-foreground">{t('• 使用与分发限制：')}</strong>
             {tn('人像库遵循 {cc0}；原有姿势库与现实服装库免费供个人学习与 AI 生图参考使用，{noResale}。', {
-              cc0: <strong className="text-emerald-600 dark:text-emerald-400">{t('CC0 1.0 协议')}</strong>,
+              cc0: <strong className="text-success">{t('CC0 1.0 协议')}</strong>,
               noResale: <strong className="text-foreground">{t('严禁将本图库原始图片打包转售或用于付费分发')}</strong>,
             })}
           </p>

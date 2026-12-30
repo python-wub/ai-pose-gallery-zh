@@ -55,7 +55,7 @@ export function AppHeader() {
   }
 
   return (
-    <header className="@container/header flex min-h-14 shrink-0 items-center gap-2 border-b border-border/60 px-4">
+    <header className="@container/header flex min-h-14 shrink-0 items-center gap-2 min-h-16 border-b border-border bg-background px-4">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-2 h-4 data-vertical:self-center" />
       <Breadcrumb className="min-w-0 flex-1">
@@ -85,8 +85,8 @@ export function AppHeader() {
           title={safeMode ? t('当前已开启安全模式（已隐藏 18+ 敏感内容），点击可解锁完整图库') : t('当前已显示 18+ 完整图库，点击可切回安全模式')}
           className={
             safeMode
-              ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-400'
+              ? 'border-border bg-success-pale text-success hover:bg-success-pale dark:bg-success dark:text-success-pale'
+              : 'border-foreground bg-background text-foreground hover:bg-muted'
           }
         >
           <ShieldCheckIcon className="size-3.5" />
@@ -97,12 +97,12 @@ export function AppHeader() {
           <DicesIcon className="size-3.5" />
           {t('随机捏人')}
         </Button>
-        <Button size="sm" asChild>
+        <Button variant="secondary" size="sm" asChild>
           <Link to="/studio" aria-label={t('AI 合成台，已选 {n} 项参考图', { n: selectedCount })}>
             <SparklesIcon className="size-3.5" />
             <span className="hidden @lg/header:inline">{t('AI 合成台')}</span>
             {selectedCount > 0 && (
-              <span className="ml-1 rounded-full bg-primary-foreground/20 px-1.5 py-0.2 text-[11px] font-bold">
+              <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.2 text-[11px] font-bold">
                 {selectedCount}/{selectedMax}
               </span>
             )}

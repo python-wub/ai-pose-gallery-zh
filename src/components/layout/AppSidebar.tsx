@@ -32,7 +32,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-selected text-selected-foreground">
                   <LayersIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
@@ -57,7 +57,7 @@ export function AppSidebar() {
                       <item.icon />
                       <span className="flex-1 truncate">{t(item.title)}</span>
                       {item.isNew && (
-                        <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-white uppercase">
+                        <span className="shrink-0 rounded-full bg-selected px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
                           NEW
                         </span>
                       )}
@@ -80,7 +80,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip={t('当前角色配方')}>
               <Link to="/studio" className="bg-sidebar-accent/70 hover:bg-sidebar-accent">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-full bg-secondary text-foreground">
                   <SparklesIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-xs leading-tight">

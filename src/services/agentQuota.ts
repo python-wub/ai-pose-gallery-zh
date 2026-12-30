@@ -8,7 +8,26 @@ const BROKEN_GALLERY_HOSTS = new Set([
   'ai-pose-depth-gallery.pages.dev',
 ])
 
-export const AGENT_PROMPT_LIMIT = 800
+/**
+ * Agent 开发额度默认模型 qwen-image-3.0-pro 的提示词上限：4,500 Token。
+ * 本地没有对应的 Qwen 分词器，由服务端按 Token 判断，超过 4,500 Token 时拒绝请求。
+ */
+export const AGENT_PROMPT_TOKEN_LIMIT = 4500
+
+/**
+ * 角色卡创作台使用 Agent 开发额度做文生图（bailian_image_gen）时，按模板目标画幅发送的横版尺寸。
+ * 不传覆盖值时，Agent 额度仍使用配置里的 qwenParams.size。
+ */
+export function characterSheetAgentSize(aspectRatio: '3:2' | '16:9' | '4:3'): string {
+  switch (aspectRatio) {
+    case '16:9':
+      return '1664*928'
+    case '4:3':
+      return '1472*1104'
+    default:
+      return '1584*1056'
+  }
+}
 
 export function agentMcpEndpoint(baseUrl: string): string {
   const base = baseUrl.trim().replace(/\/+$/, '') || 'https://dashscope.aliyuncs.com'
@@ -175,9 +194,6 @@ export function buildAgentToolCall(prompt: string, imageUrls: string[], options:
 }): { tool: string; arguments: Record<string, unknown> } {
   const text = prompt.trim()
   if (!text) throw new Error('[Agent] 提示词不能为空')
-  if (text.length > AGENT_PROMPT_LIMIT) {
-    throw new Error(`[Agent] 提示词有 ${text.length} 个字符，这份额度的工具超过 ${AGENT_PROMPT_LIMIT} 个字符会截断。请先缩短提示词。`)
-  }
   const negative = options.negativePrompt?.trim()
   if (imageUrls.length === 0) {
     return {
@@ -289,10 +305,12 @@ export async function generateWithAgentQuota(params: {
   config: ApiConfig
   prompt: string
   referenceSources: string[]
+  /** 可选尺寸覆盖，仅文生图 bailian_image_gen 会发送；省略时沿用 config.qwenParams.size */
+  size?: string
   signal?: AbortSignal
   fetchImpl: (targetUrl: string, init: RequestInit, useProxy: boolean) => Promise<Response>
 }): Promise<{ imageUrl: string; modelUsed: string; providerUsed: 'agent' }> {
-  const { config, prompt, referenceSources, signal, fetchImpl } = params
+  const { config, prompt, referenceSources, size, signal, fetchImpl } = params
   const apiKey = resolveAgentApiKey(config)
   if (!apiKey) throw new Error('请先配置 Agent 开发额度的 API Key，或先在 Qwen 里保存按量付费 Key')
   if (apiKey.startsWith('sk-sp-')) {
@@ -301,7 +319,7 @@ export async function generateWithAgentQuota(params: {
 
   const imageUrls = await Promise.all(referenceSources.map(toAgentReferenceImage))
   const call = buildAgentToolCall(prompt, imageUrls, {
-    size: config.qwenParams.size,
+    size: size ?? config.qwenParams.size,
     negativePrompt: config.qwenParams.negativePrompt,
     promptExtend: config.qwenParams.promptExtend,
   })

@@ -124,6 +124,32 @@ export const PROVIDER_META: Record<
       { value: 'custom', label: '自定义模型 ID / Endpoint' },
     ],
   },
+  agnes_cn: {
+    id: 'agnes_cn',
+    name: 'Agnes 国内版',
+    shortName: 'Agnes 国内版',
+    defaultBaseUrl: 'https://api.agnes-ai.cn/v1',
+    docUrl: 'https://wiki.agnes-ai.cn/zh-Hans/docs/agnes-image-25-flash',
+    models: [
+      { value: 'agnes-image-2.5-flash', label: 'agnes-image-2.5-flash' },
+      { value: 'agnes-image-2.1-flash', label: 'agnes-image-2.1-flash' },
+      { value: 'agnes-image-2.0-flash', label: 'agnes-image-2.0-flash' },
+      { value: 'custom', label: '自定义模型 ID' },
+    ],
+  },
+  agnes_intl: {
+    id: 'agnes_intl',
+    name: 'Agnes 国际版',
+    shortName: 'Agnes 国际版',
+    defaultBaseUrl: 'https://apihub.agnes-ai.com/v1',
+    docUrl: 'https://wiki.agnes-ai.com/zh-Hans/docs/agnes-image-25-flash',
+    models: [
+      { value: 'agnes-image-2.5-flash', label: 'agnes-image-2.5-flash' },
+      { value: 'agnes-image-2.1-flash', label: 'agnes-image-2.1-flash' },
+      { value: 'agnes-image-2.0-flash', label: 'agnes-image-2.0-flash' },
+      { value: 'custom', label: '自定义模型 ID' },
+    ],
+  },
   pixai: {
     id: 'pixai', name: 'PixAI', shortName: 'PixAI',
     defaultBaseUrl: 'https://api.pixai.art',

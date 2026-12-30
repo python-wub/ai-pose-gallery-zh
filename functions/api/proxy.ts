@@ -22,6 +22,8 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'https://generativelanguage.googleapis.com', // Google Gemini
   'https://api.openai.com', // OpenAI
   'https://api.pixai.art', // PixAI
+  'https://api.agnes-ai.cn', // Agnes 国内版
+  'https://apihub.agnes-ai.com', // Agnes 国际版
 ]
 
 function matchOriginRule(target: URL, rawRule: string): boolean {
@@ -94,7 +96,7 @@ const limitBodySize = (body: ReadableStream<Uint8Array> | null, limit: number) =
   )
 }
 
-export const handleProxy = async (context: { request: Request; env?: ProxyEnv }) => {
+export const handleProxy = async (context: { request: Request; env?: ProxyEnv; fetchImpl?: typeof fetch }) => {
   const { request, env } = context
   if (!['POST', 'GET'].includes(request.method)) return jsonResponse(405, 'Method Not Allowed')
 
@@ -131,7 +133,7 @@ export const handleProxy = async (context: { request: Request; env?: ProxyEnv })
     const body = target.origin === 'https://api.pixai.art' && limited
       ? new Uint8Array(await new Response(limited).arrayBuffer())
       : limited
-    const upstream = await fetch(target.toString(), {
+    const upstream = await (context.fetchImpl ?? fetch)(target.toString(), {
       method: request.method,
       headers: forwardHeaders,
       body,

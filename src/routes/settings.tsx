@@ -28,7 +28,7 @@ export const Route = createFileRoute('/settings')({
   component: SettingsPage,
 })
 
-const PROVIDER_ORDER: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'pixai', 'comfyui']
+const PROVIDER_ORDER: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'agnes_cn', 'agnes_intl', 'pixai', 'comfyui']
 
 function SettingsPage() {
   const { apiConfig, updateApiConfig, updateProviderConfig, comfyConnection } = useStudio()
@@ -61,7 +61,7 @@ function SettingsPage() {
       <PageHeader
         title={t('API 接口配置')}
         actions={
-          <Button size="sm" asChild>
+          <Button variant="secondary" size="sm" asChild>
             <Link to="/studio">
               <SparklesIcon className="size-4" />
               {t('返回合成台')}
@@ -89,7 +89,7 @@ function SettingsPage() {
               onClick={() => updateApiConfig({ activeProvider: id })}
               className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                 isActive
-                  ? 'border-primary bg-primary/6 font-semibold shadow-xs'
+                  ? 'border-foreground bg-muted font-semibold'
                   : 'border-border/60 bg-card hover:bg-muted/40'
               }`}
             >
@@ -97,7 +97,7 @@ function SettingsPage() {
               <span
                 aria-hidden="true"
                 className={`size-2 shrink-0 rounded-full ${
-                  id === 'comfyui' && comfyConnection.status === 'connected' ? 'bg-emerald-500' : hasKey ? 'bg-amber-500' : 'bg-muted-foreground/30'
+                  id === 'comfyui' && comfyConnection.status === 'connected' ? 'bg-success' : hasKey ? 'bg-foreground' : 'bg-muted-foreground/40'
                 }`}
                 title={id === 'comfyui' ? t(COMFY_CONNECTION_LABELS[comfyConnection.status]) : hasKey ? t('已配置，尚未检测') : t('未配置 Key')}
               />
@@ -225,7 +225,8 @@ function SettingsPage() {
 
       {/* 全局传输设置 */}
       {pid === 'pixai' && <p className="text-sm text-muted-foreground">{t('支持 Tsubaki.3 和 Tsubaki.3 Flash，每次输出一张。人像、服装、姿势各一图，按原始图片上传；默认启用本站代理。Key 随请求发送到本站代理与 PixAI，请仅在可信部署上使用。')}</p>}
-      {pid === 'agent' && <p className="text-sm text-muted-foreground">{t('走 Agent 开发额度的图片工具，不走 Qwen 模型调用。一张参考图用图像编辑，多张用多图融合。图库图片会映射到公开图库地址；上传的本地图片和拼图会转成 Base64 后提交。失败时不会改用模型调用额度。Key 留空时使用 Qwen 的按量付费 Key，不要填 Token Plan 的专属 Key。提示词超过 800 字会停止，避免被接口截断。')}</p>}
+      {(pid === 'agnes_cn' || pid === 'agnes_intl') && <p className="text-sm text-muted-foreground">{t('Agnes 图片生成走 POST /v1/images/generations，参考图放在 extra_body.image，支持公网 URL 或 Base64。国内版与国际版的 Key 不通用，请分别填写。生成失败时不会自动改用其他接口，请手动更换生成路径。')}</p>}
+      {pid === 'agent' && <p className="text-sm text-muted-foreground">{t('走 Agent 开发额度的图片工具，不走 Qwen 模型调用。一张参考图用图像编辑，多张用多图融合。图库图片会映射到公开图库地址；上传的本地图片和拼图会转成 Base64 后提交。失败时不会改用模型调用额度。Key 留空时使用 Qwen 的按量付费 Key，不要填 Token Plan 的专属 Key。默认模型为 qwen-image-3.0-pro，提示词上限为 4,500 Token；本地没有对应的分词器，提示词会完整发送至服务端，由服务端按 Token 判断，超过 4,500 Token 时拒绝请求。')}</p>}
       {pid !== 'comfyui' && (
         <Section title={t('全局请求选项')}>
           {pid !== 'pixai' && pid !== 'agent' && <Field label={t('参考图传参方式')}>

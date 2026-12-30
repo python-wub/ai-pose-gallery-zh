@@ -163,7 +163,7 @@ function PosesPage() {
                 className={cn(
                   'rounded-md px-2.5 py-1 text-xs font-medium transition',
                   poseDepthMode
-                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    ? 'bg-selected text-selected-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -173,7 +173,7 @@ function PosesPage() {
 
             <div className="flex items-center gap-1.5">
               <Button
-                variant={viewMode === 'group' ? 'default' : 'outline'}
+                variant={viewMode === 'group' ? 'selected' : 'outline'}
                 size="sm"
                 onClick={() => {
                   setViewMode('group')
@@ -183,7 +183,7 @@ function PosesPage() {
                 {t('分组')}
               </Button>
               <Button
-                variant={viewMode === 'single' ? 'default' : 'outline'}
+                variant={viewMode === 'single' ? 'selected' : 'outline'}
                 size="sm"
                 onClick={() => {
                   setViewMode('single')
@@ -207,8 +207,8 @@ function PosesPage() {
             setShown(60)
           }}
           className={cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-            activeLine === '' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+            'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
+            activeLine === '' ? 'bg-selected text-selected-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
           )}
         >
           {t('全部')} ({baseItems.length})
@@ -226,8 +226,8 @@ function PosesPage() {
                 setShown(60)
               }}
               className={cn(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                activeLine === l ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+                'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
+                activeLine === l ? 'bg-selected text-selected-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
               {term(l)} ({cnt}){isNsfw ? ' · 18+' : ''}
@@ -244,7 +244,7 @@ function PosesPage() {
                 setShown(60)
               })
             }
-            className="shrink-0 rounded-full border border-dashed border-rose-500/40 bg-rose-500/5 px-3.5 py-1.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
+            className="shrink-0 rounded-full border border-dashed border-foreground/40 bg-background px-4 py-1.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             🔒 {t('解锁 18+ 性感/双人系')} ({hiddenNsfwCount})
           </button>
@@ -262,7 +262,7 @@ function PosesPage() {
               setShown(60)
             }}
             placeholder={t('搜索姿势名称、编号 (如 P001)、分类或 ID…')}
-            className="bg-background pl-9"
+            className="pin-search"
           />
         </div>
 
@@ -297,7 +297,7 @@ function PosesPage() {
               }}
               className={cn(
                 'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition',
-                angle === a ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                angle === a ? 'bg-selected text-selected-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {a ? term(a) : t('全部视角')}
@@ -315,14 +315,14 @@ function PosesPage() {
       {totalCount === 0 ? (
         <EmptyState title={t('没有找到匹配的姿势')} description={t('试试更换搜索词或重置筛选条件')} />
       ) : viewMode === 'group' ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {filteredGroups.slice(0, shown).map((group, gIdx) => {
             const item = getActiveGroupItem(group)
             const picked = recipe.pose?.id === item.id
             return (
               <div
                 key={group.key}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-muted p-2 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div
                   onClick={() => setViewer({ groupIndex: gIdx, item })}
@@ -332,13 +332,13 @@ function PosesPage() {
                     src={`/${poseThumbPath(item, poseDepthMode)}`}
                     alt={`${poseName(group)} · ${term(item.角度)}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    className="h-full w-full object-contain"
                   />
                   <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
-                    <span className="rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
                       {group.number}
                     </span>
-                    <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900 shadow-xs">
+                    <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900 shadow-xs">
                       {term(item.角度)}
                     </span>
                   </div>
@@ -349,8 +349,8 @@ function PosesPage() {
                       togglePose(item)
                     }}
                     className={cn(
-                      'absolute bottom-2 left-2 flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow transition',
-                      picked ? 'bg-emerald-600' : 'bg-black/75 hover:bg-primary'
+                      'absolute bottom-2 left-2 flex items-center gap-1 min-h-8 rounded-full px-3 py-1 text-xs font-bold transition-colors duration-200',
+                      picked ? 'bg-success text-background' : 'bg-white text-black hover:bg-secondary'
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
@@ -380,14 +380,14 @@ function PosesPage() {
                         onClick={() => setHoverAngles((prev) => ({ ...prev, [group.key]: ang }))}
                         className={cn(
                           'overflow-hidden rounded-lg border p-0.5 transition',
-                          isCurrent ? 'border-primary bg-background' : 'border-transparent opacity-75 hover:opacity-100'
+                          isCurrent ? 'border-foreground bg-background' : 'border-transparent opacity-75 hover:opacity-100'
                         )}
                       >
                         <img
                           src={`/${poseThumbPath(angItem, poseDepthMode)}`}
                           alt={term(ang)}
                           loading="lazy"
-                          className="aspect-square w-full rounded-md object-cover"
+                          className="aspect-square w-full rounded-md object-contain"
                         />
                         <span className="mt-0.5 block text-center text-[9px] text-muted-foreground">{term(ang)}</span>
                       </button>
@@ -399,14 +399,14 @@ function PosesPage() {
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {filteredSingles.slice(0, shown).map((item) => {
             const picked = recipe.pose?.id === item.id
             const gIdx = filteredGroups.findIndex((g) => g.items.some((x) => x.id === item.id))
             return (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-muted p-2 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div
                   onClick={() => setViewer({ groupIndex: Math.max(0, gIdx), item })}
@@ -416,13 +416,13 @@ function PosesPage() {
                     src={`/${poseThumbPath(item, poseDepthMode)}`}
                     alt={poseName(item)}
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    className="h-full w-full object-contain"
                   />
                   <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
-                    <span className="rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
                       {item.姿势编号}
                     </span>
-                    <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
+                    <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
                       {term(item.角度)}
                     </span>
                   </div>
@@ -433,8 +433,8 @@ function PosesPage() {
                       togglePose(item)
                     }}
                     className={cn(
-                      'absolute bottom-2 left-2 flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow transition',
-                      picked ? 'bg-emerald-600' : 'bg-black/75 hover:bg-primary'
+                      'absolute bottom-2 left-2 flex items-center gap-1 min-h-8 rounded-full px-3 py-1 text-xs font-bold transition-colors duration-200',
+                      picked ? 'bg-success text-background' : 'bg-white text-black hover:bg-secondary'
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
@@ -523,7 +523,7 @@ function PosesPage() {
                             onClick={() => setPoseDepthMode(true)}
                             className={cn(
                               'rounded px-2 py-0.5 text-[11px] font-medium transition',
-                              poseDepthMode ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-muted-foreground'
+                              poseDepthMode ? 'bg-selected text-selected-foreground' : 'text-muted-foreground'
                             )}
                           >
                             {t('深度图')}
@@ -541,7 +541,7 @@ function PosesPage() {
                           void navigator.clipboard.writeText(it.id)
                           toast.success(t('已复制姿势 ID'))
                         }}
-                        className="ml-2 shrink-0 text-primary hover:underline"
+                        className="ml-2 shrink-0 text-foreground underline underline-offset-2"
                       >
                         <CopyIcon className="size-3.5" />
                       </button>
@@ -561,10 +561,10 @@ function PosesPage() {
                                 onClick={() => setViewer({ groupIndex: viewer.groupIndex, item: angItem })}
                                 className={cn(
                                   'overflow-hidden rounded-lg border p-0.5',
-                                  angItem.id === it.id ? 'border-primary bg-muted' : 'border-transparent opacity-70'
+                                  angItem.id === it.id ? 'border-foreground bg-muted' : 'border-transparent opacity-70'
                                 )}
                               >
-                                <img src={`/${poseThumbPath(angItem, poseDepthMode)}`} alt={term(ang)} className="aspect-square w-full rounded object-cover" />
+                                <img src={`/${poseThumbPath(angItem, poseDepthMode)}`} alt={term(ang)} className="aspect-square w-full rounded object-contain" />
                                 <span className="mt-0.5 block text-center text-[10px]">{term(ang)}</span>
                               </button>
                             )

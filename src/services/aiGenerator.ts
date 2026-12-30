@@ -1,5 +1,5 @@
 import { generateWithPixAi, type PreparedPixAiGeneration } from './pixai'
-import { generateWithAgentQuota, resolveAgentApiKey } from './agentQuota'
+import { characterSheetAgentSize, generateWithAgentQuota, resolveAgentApiKey } from './agentQuota'
 import type { ApiConfig, ImageProviderId, RecipeState } from '@/types/gallery'
 import { resolveGptSize } from '@/lib/gptImageSizes'
 import { getGptInputFidelity } from '@/lib/gptImageCapabilities'
@@ -865,6 +865,59 @@ async function generateWithComfyUi(params: {
   } finally { socket.close() }
 }
 
+export const isAgnesProvider = (provider: string): provider is 'agnes_cn' | 'agnes_intl' =>
+  provider === 'agnes_cn' || provider === 'agnes_intl'
+
+// Agnes 图片接口：POST {base}/images/generations；参考图放 extra_body.image，返回 data[0].b64_json 或 data[0].url。
+// 失败只报错并提醒手动更换生成路径，不会改用其他接口。
+async function requestAgnesImage(params: {
+  provider: 'agnes_cn' | 'agnes_intl'
+  baseUrl: string
+  apiKey: string
+  model: string
+  prompt: string
+  images: string[]
+  ratio: '3:4' | '3:2' | '16:9' | '4:3'
+  useProxy: boolean
+  signal?: AbortSignal
+}): Promise<{ imageUrl: string; modelUsed: string; providerUsed: ImageProviderId }> {
+  const { provider, baseUrl, apiKey, model, prompt, images, ratio, useProxy } = params
+  const name = PROVIDER_META[provider].shortName
+  const remind = '。本次未改用其他接口，如需继续请手动更换生成路径。'
+  const root = baseUrl.replace(/\/+$/, '')
+  const endpoint = root.endsWith('/images/generations')
+    ? root
+    : root.endsWith('/v1')
+      ? `${root}/images/generations`
+      : `${root}/v1/images/generations`
+  const payload: Record<string, unknown> = { model, prompt, size: '2K', ratio }
+  if (images.length) payload.extra_body = { image: images, response_format: 'b64_json' }
+  else payload.return_base64 = true
+
+  let res: Response
+  try {
+    res = await smartFetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(payload),
+      signal: params.signal,
+    }, useProxy)
+  } catch (e) {
+    if (params.signal?.aborted) throw e
+    throw new Error(`[${name}] 网络请求失败：${e instanceof Error ? e.message : String(e)}${remind}`)
+  }
+  const json = await readJsonSafe(res)
+  if (!res.ok) {
+    const errMsg = json?.error?.message || json?.message || json?.code || `请求失败 (HTTP ${res.status})`
+    throw new Error(`[${name}] ${errMsg}${remind}`)
+  }
+  const imageUrl = extractUniversalImage(json)
+  if (!imageUrl) {
+    throw new Error(`[${name}] 接口已响应但未解析到图片输出：${JSON.stringify(json ?? null).slice(0, 260)}${remind}`)
+  }
+  return { imageUrl, modelUsed: model, providerUsed: provider }
+}
+
 export async function generateCharacterImage(params: {
   recipe: RecipeState
   prompt: string
@@ -1135,6 +1188,19 @@ export async function generateCharacterImage(params: {
   // =========================================================================
   // 协议 3: 阿里云百炼 Qwen-Image (DashScope multimodal-generation)
   // =========================================================================
+  else if (isAgnesProvider(provider)) {
+    return requestAgnesImage({
+      provider,
+      baseUrl,
+      apiKey,
+      model,
+      prompt,
+      images: allImageRefs,
+      ratio: '3:4',
+      useProxy: config.useProxy,
+      signal: params.signal,
+    })
+  }
   else if (provider === 'qwen') {
     const qw = config.qwenParams
     const endpoint = baseUrl.includes('/services/aigc/')
@@ -1181,7 +1247,7 @@ export async function generateCharacterImage(params: {
   // =========================================================================
   // 协议 4: 字节火山方舟 Doubao Seedream (/api/v3/images/generations)
   // =========================================================================
-  else {
+  else if (provider === 'doubao') {
     const db = config.doubaoParams
     let endpoint = baseUrl
     if (!endpoint.endsWith('/images/generations')) {
@@ -1213,6 +1279,8 @@ export async function generateCharacterImage(params: {
       config.useProxy
     )
     json = await res.json()
+  } else {
+    throw new Error(`不支持的生成接口：${provider}`)
   }
 
   if (!res.ok) {
@@ -1236,7 +1304,7 @@ export async function generateCharacterImage(params: {
   return { imageUrl, modelUsed: model, providerUsed: provider }
 }
 
-export type CharacterSheetProviderId = 'gpt' | 'gemini' | 'qwen' | 'doubao' | 'agent'
+export type CharacterSheetProviderId = 'gpt' | 'gemini' | 'qwen' | 'doubao' | 'agent' | 'agnes_cn' | 'agnes_intl'
 
 export interface GenerateCharacterSheetParams {
   provider: CharacterSheetProviderId
@@ -1261,10 +1329,12 @@ export async function generateCharacterSheetImage(
     throw new Error(`请先在 API 接口配置中填写 ${PROVIDER_META[provider].name} 的 API Key`)
   }
   if (provider === 'agent') {
+    // 角色卡按模板目标画幅发送横版尺寸；只有文生图 bailian_image_gen 会带上 size
     return generateWithAgentQuota({
       config,
       prompt,
       referenceSources: referenceUrls,
+      size: characterSheetAgentSize(aspectRatio),
       fetchImpl: smartFetch,
     })
   }
@@ -1468,6 +1538,17 @@ export async function generateCharacterSheetImage(
       )
       json = await res.json()
     }
+  } else if (isAgnesProvider(provider)) {
+    return requestAgnesImage({
+      provider,
+      baseUrl,
+      apiKey,
+      model,
+      prompt,
+      images: imageRefs,
+      ratio: aspectRatio,
+      useProxy: config.useProxy,
+    })
   } else if (provider === 'qwen') {
     const qw = config.qwenParams
     const endpoint = baseUrl.includes('/services/aigc/')
@@ -1499,7 +1580,7 @@ export async function generateCharacterSheetImage(
       config.useProxy
     )
     json = await res.json()
-  } else {
+  } else if (provider === 'doubao') {
     const db = config.doubaoParams
     let endpoint = baseUrl
     if (!endpoint.endsWith('/images/generations')) {
@@ -1529,6 +1610,8 @@ export async function generateCharacterSheetImage(
       config.useProxy
     )
     json = await res.json()
+  } else {
+    throw new Error(`不支持的生成接口：${provider}`)
   }
 
   if (!res.ok) {

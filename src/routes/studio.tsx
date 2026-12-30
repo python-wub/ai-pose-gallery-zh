@@ -67,6 +67,7 @@ import { useStudio } from '@/store/studioStore'
 import { getGptInputFidelity } from '@/lib/gptImageCapabilities'
 import type { RandomScope, ReferenceSlot } from '@/lib/randomRecipe'
 import { selectCostumeView } from '@/lib/costumeSources'
+import { studioResultDownloadName } from '@/lib/studioDownloadName'
 import type {
   ComfyUiParams,
   DoubaoParams,
@@ -85,7 +86,7 @@ export const Route = createFileRoute('/studio')({
   component: StudioPage,
 })
 
-const PROVIDER_LIST: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'pixai', 'comfyui']
+const PROVIDER_LIST: ImageProviderId[] = ['gemini', 'gpt', 'qwen', 'agent', 'doubao', 'agnes_cn', 'agnes_intl', 'pixai', 'comfyui']
 
 function StudioPage() {
   const {
@@ -530,16 +531,16 @@ function StudioPage() {
               <div
                 role="tablist"
                 aria-label={t('参考组合模式')}
-                className="inline-flex rounded-xl bg-background p-1 shadow-xs ring-1 ring-border/60"
+                className="inline-flex max-w-full flex-wrap rounded-[32px] bg-background p-1 ring-1 ring-border"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={!isCharacterMode}
                   onClick={() => setRecipeMode('mix')}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
                     !isCharacterMode
-                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      ? 'bg-selected text-selected-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -551,9 +552,9 @@ function StudioPage() {
                   role="tab"
                   aria-selected={isCharacterMode}
                   onClick={() => setRecipeMode('character')}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
                     isCharacterMode
-                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      ? 'bg-selected text-selected-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -561,7 +562,7 @@ function StudioPage() {
                   {t('角色卡模式（角色卡+姿势）')}
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide uppercase ${
-                      isCharacterMode ? 'bg-white/20 text-primary-foreground' : 'bg-rose-500 text-white'
+                      isCharacterMode ? 'bg-selected-foreground/20 text-selected-foreground' : 'bg-selected text-selected-foreground'
                     }`}
                   >
                     NEW
@@ -594,7 +595,7 @@ function StudioPage() {
                         <img
                           src={referenceImageUrl(recipe.character.缩略图)}
                           alt={characterName(recipe.character)}
-                          className="h-20 w-30 shrink-0 rounded-lg object-cover"
+                          className="h-20 w-30 shrink-0 rounded-lg object-contain"
                         />
                       </button>
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -685,7 +686,7 @@ function StudioPage() {
                       <img
                         src={referenceImageUrl(recipe.portrait.缩略图)}
                         alt={portraitTitle(recipe.portrait)}
-                        className="h-12 w-10 shrink-0 rounded-lg object-cover"
+                        className="h-12 w-10 shrink-0 rounded-lg object-contain"
                       />
                     </button>
                     <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-between gap-1">
@@ -736,7 +737,7 @@ function StudioPage() {
                       <img
                         src={referenceImageUrl(recipe.costume.缩略图)}
                         alt={costumeName(recipe.costume)}
-                        className="h-12 w-10 shrink-0 rounded-lg object-cover"
+                        className="h-12 w-10 shrink-0 rounded-lg object-contain"
                       />
                     </button>
                     <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-between gap-1">
@@ -799,7 +800,7 @@ function StudioPage() {
                       <img
                         src={referenceImageUrl(poseThumbPath(recipe.pose))}
                         alt={poseName(recipe.pose)}
-                        className="h-12 w-10 shrink-0 rounded-lg object-cover"
+                        className="h-12 w-10 shrink-0 rounded-lg object-contain"
                       />
                     </button>
                     <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-between gap-1">
@@ -832,7 +833,7 @@ function StudioPage() {
                                 }}
                                 className={`rounded px-1.5 py-0.5 font-medium transition ${
                                   recipe.pose.useDepth
-                                    ? 'bg-primary text-primary-foreground shadow-xs'
+                                    ? 'bg-selected text-selected-foreground'
                                     : 'text-muted-foreground hover:text-foreground'
                                 }`}
                               >
@@ -891,7 +892,7 @@ function StudioPage() {
                       <img
                         src={img.url}
                         alt={img.name}
-                        className="h-11 w-9 shrink-0 rounded-lg object-cover"
+                        className="h-11 w-9 shrink-0 rounded-lg object-contain"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-[10px] text-muted-foreground">{t('附图 #')}{idx + 1}</div>
@@ -922,8 +923,8 @@ function StudioPage() {
                 onClick={() => fileInputRef.current?.click()}
                 className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-3 py-2.5 text-center transition sm:flex-row sm:justify-between ${
                   isDragging
-                    ? 'border-primary bg-primary/8 text-primary'
-                    : 'border-border bg-background/60 text-muted-foreground hover:border-primary/50 hover:bg-background hover:text-foreground'
+                    ? 'border-foreground bg-muted text-foreground'
+                    : 'border-border bg-background/60 text-muted-foreground hover:border-foreground/50 hover:bg-background hover:text-foreground'
                 }`}
               >
                 <div className="flex items-center gap-2 text-xs">
@@ -940,7 +941,7 @@ function StudioPage() {
                     e.stopPropagation()
                     setShowUrlInput((s) => !s)
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/10"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-foreground underline-offset-2 hover:bg-muted hover:underline"
                 >
                   <LinkIcon className="size-3" />
                   {t('输入图片 URL')}
@@ -1079,7 +1080,7 @@ function StudioPage() {
                     <div
                       className={`space-y-1 rounded-xl border px-3 py-2 text-[11px] leading-relaxed ${
                         comfyCheck.ok
-                          ? 'border-emerald-500/40 bg-emerald-500/8 text-emerald-700 dark:text-emerald-300'
+                          ? 'border-success/40 bg-success-pale text-success dark:bg-success dark:text-success-pale'
                           : 'border-destructive/40 bg-destructive/10 text-destructive'
                       }`}
                     >
@@ -1650,7 +1651,7 @@ function StudioPage() {
           </Section>
 
           {/* 吸底悬浮生成操作栏：无论滚动到哪一步都能一键点击生成 */}
-          <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-2xl border border-border/80 bg-card/95 p-3 shadow-lg backdrop-blur-md">
+          <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-[32px] border border-border bg-card p-3">
             <GenerationControls
               onGenerate={handleGenerate}
               disabled={!hydrated || !!activeTask || isGenerating || uploadingSlot !== null}
@@ -1678,7 +1679,7 @@ function StudioPage() {
             <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-2xl bg-background p-4 sm:min-h-[460px]">
               {isGenerating ? (
                 <div className="flex flex-col items-center gap-3 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-foreground">
                     <LoaderCircleIcon className="size-6 animate-spin" />
                   </div>
                   <div className="space-y-1">
@@ -1695,7 +1696,7 @@ function StudioPage() {
                         {generationProgress.percent !== undefined && (
                           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
-                              className="h-full rounded-full bg-primary transition-all"
+                              className="h-full rounded-full bg-foreground transition-all"
                               style={{ width: `${generationProgress.percent}%` }}
                             />
                           </div>
@@ -1767,7 +1768,7 @@ function StudioPage() {
                 <img
                   src={h.imageUrl}
                   alt={h.recipeSummary}
-                  className="h-full w-full object-cover transition group-hover:scale-105"
+                  className="h-full w-full object-contain"
                 />
                 <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white">
                   {h.model}
@@ -1802,8 +1803,8 @@ function StudioPage() {
                   </button>
                   <a
                     href={h.imageUrl}
-                    download={`character-${h.id}.png`}
-                    className="flex h-7 items-center justify-center rounded-lg bg-primary/10 text-[11px] font-medium whitespace-nowrap text-primary transition hover:bg-primary/20"
+                    download={studioResultDownloadName(h.recipeSummary)}
+                    className="flex h-7 items-center justify-center rounded-full bg-secondary text-[11px] font-medium whitespace-nowrap text-foreground transition hover:bg-secondary-pressed"
                   >
                     {t('下载')}
                   </a>

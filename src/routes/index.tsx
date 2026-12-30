@@ -59,7 +59,7 @@ function DashboardPage() {
             <Link to="/mcp-guide">
               <PlugIcon className="size-3.5" />
               {t('MCP 接入')}
-              <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-white uppercase">
+              <span className="rounded-full bg-selected px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
                 NEW
               </span>
             </Link>
@@ -99,12 +99,12 @@ function DashboardPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
         <Link
           to="/characters"
-          className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
+          className="group flex flex-col justify-between rounded-[32px] border border-border bg-surface-soft p-4 transition-colors duration-200 ease-out hover:bg-muted"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold xl:text-base">
               {t('🪪 原创角色卡')}
-              <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-white uppercase">
+              <span className="shrink-0 rounded-full bg-selected px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
                 NEW
               </span>
             </h2>
@@ -117,7 +117,7 @@ function DashboardPage() {
                 src={`/${c.缩略图}`}
                 alt={`${characterName(c)} · ${characterTitle(c)}`}
                 loading="lazy"
-                className="aspect-3/2 w-full rounded-lg bg-background object-cover"
+                className="aspect-3/2 w-full rounded-lg bg-background object-contain"
               />
             ))}
           </div>
@@ -125,7 +125,7 @@ function DashboardPage() {
 
         <Link
           to="/poses"
-          className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
+          className="group flex flex-col justify-between rounded-[32px] border border-border bg-surface-soft p-4 transition-colors duration-200 ease-out hover:bg-muted"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">{t('🕺 动作姿势库')}</h2>
@@ -138,7 +138,7 @@ function DashboardPage() {
                 src={`/${g.order[0].缩略图}`}
                 alt={g.name}
                 loading="lazy"
-                className="aspect-3/4 w-full rounded-lg bg-background object-cover"
+                className="aspect-3/4 w-full rounded-lg bg-background object-contain"
               />
             ))}
           </div>
@@ -146,7 +146,7 @@ function DashboardPage() {
 
         <Link
           to="/costumes"
-          className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
+          className="group flex flex-col justify-between rounded-[32px] border border-border bg-surface-soft p-4 transition-colors duration-200 ease-out hover:bg-muted"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">{t('👗 服装穿搭库')}</h2>
@@ -159,7 +159,7 @@ function DashboardPage() {
                 src={referenceImageUrl(c.缩略图)}
                 alt={costumeName(c)}
                 loading="lazy"
-                className="aspect-3/4 w-full rounded-lg bg-background object-cover"
+                className="aspect-3/4 w-full rounded-lg bg-background object-contain"
               />
             ))}
           </div>
@@ -167,7 +167,7 @@ function DashboardPage() {
 
         <Link
           to="/portraits"
-          className="group flex flex-col justify-between rounded-[20px] bg-muted p-4 transition hover:bg-muted/70"
+          className="group flex flex-col justify-between rounded-[32px] border border-border bg-surface-soft p-4 transition-colors duration-200 ease-out hover:bg-muted"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">{t('👤 人像颜值库')}</h2>
@@ -180,7 +180,7 @@ function DashboardPage() {
                 src={`/${p.缩略图}`}
                 alt={portraitTitle(p)}
                 loading="lazy"
-                className="aspect-3/4 w-full rounded-lg bg-background object-cover"
+                className="aspect-3/4 w-full rounded-lg bg-background object-contain"
               />
             ))}
           </div>
@@ -188,12 +188,12 @@ function DashboardPage() {
       </div>
 
       {/* 精选原创角色卡速选区 */}
-      <section className="rounded-[20px] bg-muted p-4">
+      <section className="rounded-[32px] border border-border bg-surface-soft p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold sm:text-base">
-            <SparklesIcon className="size-4 text-primary" />
+            <SparklesIcon className="size-4 text-foreground" />
             {t('精选原创角色卡')}
-            <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-white uppercase">
+            <span className="rounded-full bg-selected px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
               NEW
             </span>
           </h2>
@@ -205,28 +205,28 @@ function DashboardPage() {
           </Button>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {featuredCharacters.map((item) => {
             const picked = recipe.mode === 'character' && recipe.character?.id === item.id
             return (
               <div
                 key={item.id}
                 onClick={() => toggleCharacter(item)}
-                className="group relative cursor-pointer overflow-hidden rounded-xl bg-background transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div className="relative aspect-3/2 overflow-hidden">
                   <img
                     src={`/${item.缩略图}`}
                     alt={`${characterName(item)} · ${characterTitle(item)}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                    className="h-full w-full object-contain"
                   />
-                  <span className="absolute top-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="absolute top-2 left-2 rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                     {term(item.分类)}
                   </span>
                   <span
-                    className={`absolute right-2 bottom-2 flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-white shadow ${
-                      picked ? 'bg-emerald-600' : 'bg-black/70 group-hover:bg-primary'
+                    className={`absolute right-2 bottom-2 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      picked ? 'bg-success text-background' : 'bg-white text-black group-hover:bg-secondary'
                     }`}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
@@ -247,10 +247,10 @@ function DashboardPage() {
       </section>
 
       {/* 热门人像 Top10 速选区 */}
-      <section className="rounded-[20px] bg-muted p-4">
+      <section className="rounded-[32px] border border-border bg-surface-soft p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold sm:text-base">
-            <FlameIcon className="size-4 text-orange-500" />
+            <FlameIcon className="size-4 text-foreground" />
             {t('热门人像 Top 10')}
           </h2>
           <Button variant="ghost" size="sm" asChild>
@@ -268,21 +268,21 @@ function DashboardPage() {
               <div
                 key={item.id}
                 onClick={() => togglePortrait(item)}
-                className="group relative cursor-pointer overflow-hidden rounded-xl bg-background transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div className="relative aspect-4/5 overflow-hidden">
                   <img
                     src={`/${item.缩略图}`}
                     alt={portraitTitle(item)}
                     loading="lazy"
-                    className="h-full w-full object-cover transition group-hover:scale-105"
+                    className="h-full w-full object-contain"
                   />
-                  <span className="absolute top-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="absolute top-1.5 left-1.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
                     #{idx + 1}
                   </span>
                   <span
                     className={`absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-full text-white shadow ${
-                      picked ? 'bg-emerald-600' : 'bg-black/65 group-hover:bg-primary'
+                      picked ? 'bg-success text-background' : 'bg-white text-black group-hover:bg-secondary'
                     }`}
                   >
                     {picked ? <CheckIcon className="size-3.5" /> : <PlusIcon className="size-3.5" />}
@@ -298,7 +298,7 @@ function DashboardPage() {
       </section>
 
       {/* 底部免责声明提示条 */}
-      <footer className="rounded-[18px] border border-border/60 bg-muted/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+      <footer className="rounded-2xl border border-border bg-surface-soft px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <strong className="text-foreground">{t('⚠️ 免责声明：')}</strong>
         {t('本站原有姿势与现实服饰参考图源自 X 创作者')}{' '}
         <a
@@ -311,7 +311,7 @@ function DashboardPage() {
         </a>{' '}
         {t('公开分享。新增二次元服装来自 たき AI · CharaDB，仅收录元数据，图片从来源站点读取，各素材适用各自条件。默认已开启「安全模式 (SFW)」隐藏 18+ 敏感分类，未满 18 周岁请勿关闭。本工具与素材')}
         <strong className="text-foreground">{t('仅供个人学习与合法艺术创作使用，严禁用于任何违法违规或侵害他人肖像权用途')}</strong>{t('。')}{' '}
-        <Link to="/guide" className="font-medium text-primary underline">
+        <Link to="/guide" className="font-medium text-foreground underline underline-offset-2">
           {t('查看完整免责声明 →')}
         </Link>
       </footer>

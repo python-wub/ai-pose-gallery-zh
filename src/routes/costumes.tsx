@@ -43,15 +43,15 @@ function CostumeThumbnail({ item, onOpen, picked, onToggle }: { item: CostumeIte
   const openButton = useRef<HTMLButtonElement>(null)
   return <div className="relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-2xl bg-background">
     <button ref={openButton} type="button" aria-label={t('查看 {id} 大图', { id: item.id })} onClick={onOpen} className="relative block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      {!failed && <img src={referenceImageUrl(item.缩略图)} alt={costumeName(item)} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />}
+      {!failed && <img src={referenceImageUrl(item.缩略图)} alt={costumeName(item)} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain" />}
       <span className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
-        <span className="rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">{item.id}</span>
-        <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">{term(item.分类)}</span>
+        <span className="rounded-full bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">{item.id}</span>
+        <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">{term(item.分类)}</span>
       </span>
     </button>
     <button type="button" onClick={onToggle} className={cn(
-      'absolute bottom-2 left-2 flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow transition',
-      picked ? 'bg-emerald-600' : 'bg-black/75 hover:bg-primary'
+      'absolute bottom-2 left-2 flex items-center gap-1 min-h-8 rounded-full px-3 py-1 text-xs font-bold transition-colors duration-200',
+      picked ? 'bg-success text-background' : 'bg-white text-black hover:bg-secondary'
     )}>
       {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
       {picked ? t('已选') : t('加入配方')}
@@ -129,7 +129,7 @@ function CostumesPage() {
       <div className="flex flex-wrap items-center justify-between gap-2" aria-label={t('服装一级分类')}>
         <div className="flex flex-wrap gap-2">
           {['全部', '现实', '二次元'].map((value) => (
-            <Button key={value} variant={kind === value ? 'default' : 'outline'} aria-pressed={kind === value} onClick={() => {
+            <Button key={value} variant={kind === value ? 'selected' : 'outline'} aria-pressed={kind === value} onClick={() => {
               setKind(value); setCategory(''); setTag('all'); setShown(60); setViewerIndex(null)
             }}>{value === '全部' ? t('全部') : term(value)}</Button>
           ))}
@@ -153,8 +153,8 @@ function CostumesPage() {
             setShown(60)
           }}
           className={cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-            activeCategory === '' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+            'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
+            activeCategory === '' ? 'bg-selected text-selected-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
           )}
         >
           {t('全部穿搭')} ({baseCostumes.length})
@@ -172,8 +172,8 @@ function CostumesPage() {
                 setShown(60)
               }}
               className={cn(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                activeCategory === c ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+                'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
+                activeCategory === c ? 'bg-selected text-selected-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
               {term(c)} ({cnt}){isNsfw ? ' · 18+' : ''}
@@ -190,7 +190,7 @@ function CostumesPage() {
                 setShown(60)
               })
             }
-            className="shrink-0 rounded-full border border-dashed border-rose-500/40 bg-rose-500/5 px-3.5 py-1.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400"
+            className="shrink-0 rounded-full border border-dashed border-foreground/40 bg-background px-4 py-1.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             🔒 {t('解锁 18+ 敏感服装')} ({hiddenNsfwCount})
           </button>
@@ -208,7 +208,7 @@ function CostumesPage() {
               setShown(60)
             }}
             placeholder={t('搜索服装款式、颜色、材质、英文词条 (如 denim, lace, 针织, 迷你裙)…')}
-            className="bg-background pl-9"
+            className="pin-search"
           />
         </div>
 
@@ -253,13 +253,13 @@ function CostumesPage() {
       {filtered.length === 0 ? (
         <EmptyState title={t('没有找到匹配的服装穿搭')} description={t('试试更换搜索词或切换分类')} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {filtered.slice(0, shown).map((item, idx) => {
             const picked = recipe.mode !== 'character' && recipe.costume?.id === item.id
             return (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-muted p-2 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <CostumeThumbnail key={item.缩略图} item={item} onOpen={() => setViewerIndex(idx)} picked={picked} onToggle={() => toggleCostume(item)} />
 
@@ -338,7 +338,7 @@ function CostumesPage() {
                       {currentItem.source === 'charadb' && <a className="text-xs underline" href={CHARADB_NOTICE_URL} target="_blank" rel="noopener noreferrer">{t('图片仅作参考，禁止真人、未成年人及再分发；查看原作者条件')}</a>}
                     </DialogHeader>
 
-                    {currentItem.views && <div className="flex flex-wrap gap-2" aria-label={t('服装视角')}>{currentItem.views.map((entry) => <Button key={entry.id} variant={currentItem.selectedView === entry.id ? 'default' : 'outline'} aria-pressed={currentItem.selectedView === entry.id} onClick={() => setView({ itemId: currentItem.id, id: entry.id })}>{term(entry.label)}</Button>)}</div>}
+                    {currentItem.views && <div className="flex flex-wrap gap-2" aria-label={t('服装视角')}>{currentItem.views.map((entry) => <Button key={entry.id} variant={currentItem.selectedView === entry.id ? 'selected' : 'outline'} aria-pressed={currentItem.selectedView === entry.id} onClick={() => setView({ itemId: currentItem.id, id: entry.id })}>{term(entry.label)}</Button>)}</div>}
                     <div>
                       <div className="mb-1.5 text-xs font-medium text-muted-foreground">{t('中文单品与色彩标签')}</div>
                       <div className="flex flex-wrap gap-1.5">
@@ -359,7 +359,7 @@ function CostumesPage() {
                             void navigator.clipboard.writeText(currentItem.关键词)
                             toast.success(t('已复制英文服装 Prompt'))
                           }}
-                          className="flex items-center gap-1 text-primary hover:underline"
+                          className="flex items-center gap-1 text-foreground underline underline-offset-2"
                         >
                           <CopyIcon className="size-3" />
                           {t('复制')}

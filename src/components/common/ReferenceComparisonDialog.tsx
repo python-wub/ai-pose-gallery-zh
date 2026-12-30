@@ -81,8 +81,8 @@ function ComparisonContent({ result }: { result: GenerationHistoryItem }) {
         </select>
       </label>
       <div className="flex gap-2" aria-label={t('对比模式')}>
-        <Button variant={mode === 'side' ? 'default' : 'outline'} className="min-h-11" aria-pressed={mode === 'side'} onClick={() => setMode('side')}>{t('并排')}</Button>
-        <Button variant={mode === 'slider' ? 'default' : 'outline'} className="min-h-11" aria-pressed={mode === 'slider'} onClick={() => setMode('slider')}>{t('滑杆')}</Button>
+        <Button variant={mode === 'side' ? 'selected' : 'outline'} className="min-h-11" aria-pressed={mode === 'side'} onClick={() => setMode('side')}>{t('并排')}</Button>
+        <Button variant={mode === 'slider' ? 'selected' : 'outline'} className="min-h-11" aria-pressed={mode === 'slider'} onClick={() => setMode('slider')}>{t('滑杆')}</Button>
       </div>
     </div> : <p role="status" className="shrink-0 rounded-lg bg-muted p-3 text-sm">{result.snapshot ? t('这条提交快照没有可用的参考图。') : t('这条旧记录没有生成快照，无法确定当时的参考图。')}{t('仍可查看生成结果。')}</p>}
     {controls}
@@ -91,7 +91,7 @@ function ComparisonContent({ result }: { result: GenerationHistoryItem }) {
       <div className="absolute inset-0 bg-muted" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
         <ComparisonImage key={reference.url} url={reference.url} label={reference.label} transform={transform} onSize={(size) => imageSize(reference.url, size)} />
       </div>
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary shadow" style={{ left: `${split}%` }} />
+      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${split}%` }} />
       <div className="pointer-events-none absolute inset-x-2 top-2 flex justify-between text-xs"><span className="rounded bg-background/90 px-2 py-1">{t('参考图')}</span><span className="rounded bg-background/90 px-2 py-1">{t('生成结果')}</span></div>
     </ComparisonSurface> : <div className={`grid min-h-0 flex-1 gap-2 ${reference ? 'grid-rows-2 md:grid-cols-2 md:grid-rows-1' : 'grid-cols-1'}`}>
       {reference && <ComparisonSurface {...gestureProps} onSize={(size) => paneSize('reference', size)} label={reference.label}><ComparisonImage key={reference.url} url={reference.url} label={reference.label} transform={transform} onSize={(size) => imageSize(reference.url, size)} /><PaneLabel label={reference.label} /></ComparisonSurface>}

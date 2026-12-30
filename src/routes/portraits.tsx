@@ -88,14 +88,14 @@ function PortraitsPage() {
         title={t('人像颜值库')}
         actions={
           <Button
-            variant={onlyHot ? 'default' : 'outline'}
+            variant={onlyHot ? 'selected' : 'outline'}
             size="sm"
             onClick={() => {
               setOnlyHot((v) => !v)
               setShown(60)
             }}
           >
-            <FlameIcon className="size-3.5 text-orange-500" />
+            <FlameIcon className="size-3.5" />
             {t('Top10 热门')}
           </Button>
         }
@@ -112,9 +112,9 @@ function PortraitsPage() {
             setShown(60)
           }}
           className={cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+            'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
             section === '' && hair === ''
-              ? 'bg-primary text-primary-foreground'
+              ? 'bg-selected text-selected-foreground'
               : 'bg-muted text-muted-foreground hover:text-foreground'
           )}
         >
@@ -132,9 +132,9 @@ function PortraitsPage() {
                 setShown(60)
               }}
               className={cn(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
                 section === sec
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'bg-selected text-selected-foreground'
                   : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
@@ -154,8 +154,8 @@ function PortraitsPage() {
                 setShown(60)
               }}
               className={cn(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                hair === h ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
+                'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
+                hair === h ? 'bg-selected text-selected-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'
               )}
             >
               {term(h)} ({cnt})
@@ -175,7 +175,7 @@ function PortraitsPage() {
               setShown(60)
             }}
             placeholder={t('搜索发型款式、发色或 ID（如：波波头、狼尾、空气刘海、挑染、韩式）…')}
-            className="bg-background pl-9"
+            className="pin-search"
           />
         </div>
 
@@ -220,13 +220,13 @@ function PortraitsPage() {
       {filtered.length === 0 ? (
         <EmptyState title={t('没有找到匹配的人像参考')} description={t('试试更换发型关键词或重置筛选')} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {filtered.slice(0, shown).map((item, idx) => {
             const picked = recipe.mode !== 'character' && recipe.portrait?.id === item.id
             return (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-muted p-2 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div
                   onClick={() => setViewerIndex(idx)}
@@ -236,18 +236,18 @@ function PortraitsPage() {
                     src={`/${item.缩略图}`}
                     alt={portraitTitle(item)}
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    className="h-full w-full object-contain"
                   />
                   <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
-                    <span className="rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
                       {term(item.分区)}
                     </span>
-                    <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
+                    <span className="rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">
                       {term(item.发长)}
                     </span>
                   </div>
                   {item.热门 && (
-                    <span className="absolute right-2 bottom-2 rounded-md bg-orange-500/90 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute right-2 bottom-2 rounded-full bg-white/95 px-1.5 py-0.5 text-[10px] font-bold text-black">
                       🔥 Top10
                     </span>
                   )}
@@ -258,8 +258,8 @@ function PortraitsPage() {
                       togglePortrait(item)
                     }}
                     className={cn(
-                      'absolute bottom-2 left-2 flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow transition',
-                      picked ? 'bg-emerald-600' : 'bg-black/75 hover:bg-primary'
+                      'absolute bottom-2 left-2 flex items-center gap-1 min-h-8 rounded-full px-3 py-1 text-xs font-bold transition-colors duration-200',
+                      picked ? 'bg-success text-background' : 'bg-white text-black hover:bg-secondary'
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
@@ -334,7 +334,7 @@ function PortraitsPage() {
                           void navigator.clipboard.writeText(currentItem.id)
                           toast.success(t('已复制人像 ID'))
                         }}
-                        className="ml-2 shrink-0 text-primary hover:underline"
+                        className="ml-2 shrink-0 text-foreground underline underline-offset-2"
                       >
                         <CopyIcon className="size-3.5" />
                       </button>
@@ -348,7 +348,7 @@ function PortraitsPage() {
                         {currentItem.宽} × {currentItem.高}
                       </dd>
                       <dt className="text-muted-foreground">{t('授权协议')}</dt>
-                      <dd className="font-medium text-emerald-600 dark:text-emerald-400">{t('CC0 1.0 公共领域（可商用）')}</dd>
+                      <dd className="font-medium text-success">{t('CC0 1.0 公共领域（可商用）')}</dd>
                     </dl>
                   </div>
 

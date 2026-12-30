@@ -123,11 +123,11 @@ function CharactersPage() {
         title={t('原创角色卡')}
         actions={
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-white uppercase">
+            <span className="rounded-full bg-selected px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
               NEW
             </span>
             <Badge variant="secondary" className="gap-1 font-medium">
-              <SparklesIcon className="size-3 text-primary" />
+              <SparklesIcon className="size-3 text-foreground" />
               {t('三视图 + 服装拆解 · {n} 张', { n: characters.length })}
             </Badge>
             <Button variant="default" size="sm" className="h-8 gap-1.5 text-xs" asChild>
@@ -137,7 +137,7 @@ function CharactersPage() {
               </Link>
             </Button>
             <Button
-              variant={shuffleSeed > 0 ? 'default' : 'outline'}
+              variant={shuffleSeed > 0 ? 'selected' : 'outline'}
               size="sm"
               className="h-8 gap-1.5 text-xs"
               onClick={() => {
@@ -172,9 +172,9 @@ function CharactersPage() {
             setShown(30)
           }}
           className={cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+            'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
             category === ''
-              ? 'bg-primary text-primary-foreground'
+              ? 'bg-selected text-selected-foreground'
               : 'bg-muted text-muted-foreground hover:text-foreground'
           )}
         >
@@ -189,9 +189,9 @@ function CharactersPage() {
               setShown(30)
             }}
             className={cn(
-              'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+              'pin-chip shrink-0 bg-muted text-foreground hover:bg-secondary',
               category === cat
-                ? 'bg-primary text-primary-foreground'
+                ? 'bg-selected text-selected-foreground'
                 : 'bg-muted text-muted-foreground hover:text-foreground'
             )}
           >
@@ -211,7 +211,7 @@ function CharactersPage() {
               setShown(30)
             }}
             placeholder={t('搜索角色姓名、穿搭风格、单品或标签（如：旗袍、小香风、鱼尾礼服、JK、芭蕾）…')}
-            className="bg-background pl-9"
+            className="pin-search"
           />
         </div>
 
@@ -259,13 +259,13 @@ function CharactersPage() {
       {filtered.length === 0 ? (
         <EmptyState title={t('没有找到匹配的角色卡')} description={t('试试更换关键词或重置筛选条件')} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.slice(0, shown).map((item, idx) => {
             const picked = isPicked(item)
             return (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-muted p-2.5 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 ease-out hover:border-stone"
               >
                 <div
                   onClick={() => setViewerIndex(idx)}
@@ -275,13 +275,13 @@ function CharactersPage() {
                     src={`/${item.缩略图}`}
                     alt={`${characterName(item)} · ${characterTitle(item)}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    className="h-full w-full object-contain"
                   />
                   <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
-                    <span className="truncate rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                    <span className="truncate rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">
                       {term(item.分类)}
                     </span>
-                    <span className="shrink-0 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-zinc-900">
+                    <span className="shrink-0 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-zinc-900">
                       {term(item.画风)}
                     </span>
                   </div>
@@ -292,8 +292,8 @@ function CharactersPage() {
                       toggleCharacter(item)
                     }}
                     className={cn(
-                      'absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow transition',
-                      picked ? 'bg-emerald-600' : 'bg-black/75 hover:bg-primary'
+                      'absolute bottom-2.5 left-2.5 flex items-center gap-1 min-h-8 rounded-full px-3 py-1 text-xs font-bold transition-colors duration-200',
+                      picked ? 'bg-success text-background' : 'bg-white text-black hover:bg-secondary'
                     )}
                   >
                     {picked ? <CheckIcon className="size-3" /> : <PlusIcon className="size-3" />}
@@ -394,7 +394,7 @@ function CharactersPage() {
                           void navigator.clipboard.writeText(currentItem.id)
                           toast.success(t('已复制角色卡 ID'))
                         }}
-                        className="ml-2 shrink-0 text-primary hover:underline"
+                        className="ml-2 shrink-0 text-foreground underline underline-offset-2"
                       >
                         <CopyIcon className="size-3.5" />
                       </button>

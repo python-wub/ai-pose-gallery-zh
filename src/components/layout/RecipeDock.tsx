@@ -61,7 +61,7 @@ export function RecipeDock() {
 
   return (
     <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto mt-4 w-full max-w-5xl [@media(max-height:30rem)]:static">
-      <div className="flex flex-col gap-2 rounded-2xl border border-border/80 bg-card/95 p-2 shadow-lg backdrop-blur-md @3xl/main:flex-row @3xl/main:items-center @3xl/main:justify-between sm:px-3.5 sm:py-2.5">
+      <div className="flex flex-col gap-2 rounded-[32px] border border-border bg-card p-2 @3xl/main:flex-row @3xl/main:items-center @3xl/main:justify-between sm:px-3.5 sm:py-2.5">
         <div className="grid min-w-0 max-w-full flex-1 grid-cols-3 gap-1.5 sm:gap-2">
           {isCharacterMode ? (
             <div className="relative col-span-2 flex min-w-0 items-center gap-2 rounded-xl bg-muted/80 p-1.5 sm:p-2">
@@ -70,7 +70,7 @@ export function RecipeDock() {
                   <img
                     src={referenceImageUrl(recipe.character.缩略图)}
                     alt={characterName(recipe.character)}
-                    className="h-8 w-12 shrink-0 rounded-md object-cover sm:h-10 sm:w-15"
+                    className="h-8 w-12 shrink-0 rounded-md object-contain sm:h-10 sm:w-15"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[11px] font-medium sm:text-xs">{characterName(recipe.character)}</div>
@@ -103,7 +103,7 @@ export function RecipeDock() {
                 <img
                   src={referenceImageUrl(recipe.portrait.缩略图)}
                   alt={portraitTitle(recipe.portrait)}
-                  className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
+                  className="h-8 w-7 shrink-0 rounded-md object-contain sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
                   <div className="truncate text-[11px] font-medium sm:text-xs">{portraitStyle(recipe.portrait)}</div>
@@ -134,7 +134,7 @@ export function RecipeDock() {
                 <img
                   src={referenceImageUrl(recipe.costume.缩略图)}
                   alt={costumeName(recipe.costume)}
-                  className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
+                  className="h-8 w-7 shrink-0 rounded-md object-contain sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
                   <div className="truncate text-[11px] font-medium sm:text-xs">{costumeName(recipe.costume)}</div>
@@ -167,7 +167,7 @@ export function RecipeDock() {
                 <img
                   src={referenceImageUrl(poseThumbPath(recipe.pose))}
                   alt={poseName(recipe.pose)}
-                  className="h-8 w-7 shrink-0 rounded-md object-cover sm:h-10 sm:w-8"
+                  className="h-8 w-7 shrink-0 rounded-md object-contain sm:h-10 sm:w-8"
                 />
                 <div className="min-w-0 max-w-full flex-1">
                   <div className="truncate text-[11px] font-medium sm:text-xs" title={poseName(recipe.pose)}>{poseName(recipe.pose)}</div>
@@ -179,7 +179,7 @@ export function RecipeDock() {
                     >
                       <span className={!recipe.pose.useDepth ? 'font-semibold text-foreground' : ''}>{t('白模')}</span>
                       <span>/</span>
-                      <span className={recipe.pose.useDepth ? 'font-semibold text-primary' : ''}>{t('深度')}</span>
+                      <span className={recipe.pose.useDepth ? 'font-semibold text-foreground underline underline-offset-2' : ''}>{t('深度')}</span>
                     </button>
                   )}
                 </div>

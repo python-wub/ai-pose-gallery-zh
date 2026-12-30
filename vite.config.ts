@@ -1,4 +1,145 @@
 import fs from 'node:fs'
+import http from 'node:http'
+import https from 'node:https'
+import tls from 'node:tls'
+import zlib from 'node:zlib'
+import type { IncomingMessage } from 'node:http'
+
+// 本地开发：Agnes 国际站 apihub.agnes-ai.com 直连会被重置或超时。
+// 仅这个主机经本机已开启的 Clash（127.0.0.1:7897）转发。国内站 api.agnes-ai.cn 和其他上游仍直连。
+// 这段只挂在 Vite 本地 /api/proxy 上，不进入 Cloudflare Pages 的生产代理。
+const CLASH_PROXY_HOST = '127.0.0.1'
+const CLASH_PROXY_PORT = 7897
+const AGNES_INTERNATIONAL_HOST = 'apihub.agnes-ai.com'
+
+function openClashTunnel(hostname: string, port: number): Promise<tls.TLSSocket> {
+  return new Promise((resolve, reject) => {
+    const connectReq = http.request({
+      host: CLASH_PROXY_HOST,
+      port: CLASH_PROXY_PORT,
+      method: 'CONNECT',
+      path: hostname + ':' + port,
+      headers: { Host: hostname + ':' + port },
+    })
+    connectReq.setTimeout(15000, () => {
+      connectReq.destroy()
+      reject(new Error('Clash proxy CONNECT timeout'))
+    })
+    connectReq.once('connect', (res, socket, head) => {
+      if (res.statusCode !== 200) {
+        socket.destroy()
+        reject(new Error('Clash proxy CONNECT failed: ' + (res.statusCode ?? 'unknown')))
+        return
+      }
+      if (head.length > 0) socket.unshift(head)
+      const secure = tls.connect({ socket, servername: hostname })
+      secure.once('secureConnect', () => resolve(secure))
+      secure.once('error', reject)
+    })
+    connectReq.once('response', (res) => {
+      reject(new Error('Clash proxy CONNECT failed: ' + (res.statusCode ?? 'unknown')))
+    })
+    connectReq.once('error', reject)
+    connectReq.end()
+  })
+}
+
+class ClashHttpsAgent extends https.Agent {
+  createConnection(
+    options: https.RequestOptions,
+    callback?: (err: Error | null, stream: tls.TLSSocket) => void,
+  ): undefined {
+    const hostname = String(options.hostname || options.host || '')
+    const port = Number(options.port) || 443
+    openClashTunnel(hostname, port).then(
+      (socket) => callback?.(null, socket),
+      (err: Error) => callback?.(err, undefined as unknown as tls.TLSSocket),
+    )
+    return undefined
+  }
+}
+
+const clashAgent = new ClashHttpsAgent({ keepAlive: false })
+
+async function bodyToBuffer(body: RequestInit['body']): Promise<Buffer | undefined> {
+  if (body == null) return undefined
+  if (typeof body === 'string') return Buffer.from(body)
+  if (body instanceof Uint8Array) return Buffer.from(body.buffer, body.byteOffset, body.byteLength)
+  if (body instanceof ArrayBuffer) return Buffer.from(body)
+  if (ArrayBuffer.isView(body)) return Buffer.from(body.buffer, body.byteOffset, body.byteLength)
+  return Buffer.from(await new Response(body as ConstructorParameters<typeof Response>[0]).arrayBuffer())
+}
+
+function readDecodedBody(res: IncomingMessage): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = []
+    res.on('data', (chunk: Buffer | string) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)))
+    res.on('end', () => {
+      const raw = Buffer.concat(chunks)
+      const encoding = String(res.headers['content-encoding'] || '').toLowerCase()
+      try {
+        if (!encoding || encoding === 'identity') resolve(raw)
+        else if (encoding === 'gzip') resolve(zlib.gunzipSync(raw))
+        else if (encoding === 'deflate') resolve(zlib.inflateSync(raw))
+        else if (encoding === 'br') resolve(zlib.brotliDecompressSync(raw))
+        else resolve(raw)
+      } catch (err) {
+        reject(err)
+      }
+    })
+    res.on('error', reject)
+  })
+}
+
+async function fetchViaClash(url: string, init?: RequestInit): Promise<Response> {
+  const target = new URL(url)
+  const headers = new Headers(init?.headers)
+  if (!headers.has('accept-encoding')) headers.set('accept-encoding', 'identity')
+  const headerRecord: Record<string, string> = {}
+  headers.forEach((value, key) => {
+    headerRecord[key] = value
+  })
+  const method = init?.method || 'GET'
+  const payload = method === 'GET' || method === 'HEAD' ? undefined : await bodyToBuffer(init?.body ?? null)
+  if (payload) headerRecord['content-length'] = String(payload.length)
+
+  const upstream = await new Promise<IncomingMessage>((resolve, reject) => {
+    const req = https.request({
+      hostname: target.hostname,
+      port: target.port || 443,
+      path: target.pathname + target.search,
+      method,
+      headers: headerRecord,
+      agent: clashAgent,
+    }, resolve)
+    req.once('error', reject)
+    if (payload && payload.length > 0) req.write(payload)
+    req.end()
+  })
+
+  const status = upstream.statusCode || 502
+  const responseHeaders = new Headers()
+  for (const [key, value] of Object.entries(upstream.headers)) {
+    if (value == null || key === 'content-encoding' || key === 'content-length' || key === 'transfer-encoding') continue
+    if (Array.isArray(value)) {
+      for (const item of value) responseHeaders.append(key, item)
+    } else {
+      responseHeaders.set(key, value)
+    }
+  }
+  if (status === 204 || status === 304 || method === 'HEAD') {
+    upstream.resume()
+    return new Response(null, { status, statusText: upstream.statusMessage, headers: responseHeaders })
+  }
+  const bytes = await readDecodedBody(upstream)
+  return new Response(new Uint8Array(bytes), { status, statusText: upstream.statusMessage, headers: responseHeaders })
+}
+
+const localUpstreamFetch: typeof fetch = (input, init) => {
+  const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  if (new URL(href).hostname.toLowerCase() === AGNES_INTERNATIONAL_HOST) return fetchViaClash(href, init)
+  return fetch(input, init)
+}
 import { GalleryRepository } from './functions/mcp/galleryStore.ts'
 import { handleMcpRequest } from './functions/mcp/server.ts'
 import { handleProxy as forwardProxy } from './functions/api/proxy.ts'
@@ -93,7 +234,7 @@ function localAssetsAndProxyPlugin(): Plugin {
       const request = new Request('http://localhost/api/proxy', {
         method, headers, body, ...(body ? { duplex: 'half' } : {}),
       } as RequestInit)
-      const upstream = await forwardProxy({ request, env: { PROXY_ALLOWED_ORIGINS: process.env.PROXY_ALLOWED_ORIGINS } })
+      const upstream = await forwardProxy({ request, env: { PROXY_ALLOWED_ORIGINS: process.env.PROXY_ALLOWED_ORIGINS }, fetchImpl: localUpstreamFetch })
       res.statusCode = upstream.status
       upstream.headers.forEach((value, key) => res.setHeader(key, value))
       res.end(Buffer.from(await upstream.arrayBuffer()))

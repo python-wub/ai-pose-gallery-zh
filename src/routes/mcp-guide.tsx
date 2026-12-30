@@ -238,7 +238,7 @@ function McpGuidePage() {
         title={t('MCP 接入')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-white uppercase">
+            <span className="rounded-full bg-selected px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
               NEW
             </span>
             <Button variant="outline" size="sm" onClick={() => void testConnection()} disabled={testing}>
@@ -266,7 +266,7 @@ function McpGuidePage() {
               <div
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
                   pingResult.ok
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    ? 'bg-success-pale text-success dark:bg-success dark:text-success-pale'
                     : 'bg-destructive/10 text-destructive'
                 }`}
               >
@@ -291,7 +291,7 @@ function McpGuidePage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border bg-muted/50 px-3 py-2 font-mono text-xs">
-              <PlugIcon className="size-3.5 shrink-0 text-primary" />
+              <PlugIcon className="size-3.5 shrink-0 text-foreground" />
               <code className="truncate select-all">{endpointUrl}</code>
             </div>
             <Button
@@ -323,7 +323,7 @@ function McpGuidePage() {
                   onClick={() => setActiveTab(tab)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     activeTab === tab
-                      ? 'bg-primary text-primary-foreground'
+                      ? 'bg-selected text-selected-foreground'
                       : 'bg-muted text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -382,7 +382,7 @@ function McpGuidePage() {
       >
         <div className="space-y-3 rounded-2xl bg-background p-4">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-            <TerminalIcon className="size-4 text-primary" />
+            <TerminalIcon className="size-4 text-foreground" />
             {t('开放工具列表（8 Tools）')}
           </h3>
 

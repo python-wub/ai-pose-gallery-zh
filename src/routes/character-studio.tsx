@@ -60,7 +60,7 @@ export const Route = createFileRoute('/character-studio')({
 })
 
 const MY_SHEETS_IDB_KEY = 'pose_atlas_my_character_sheets_v1'
-const SUPPORTED_PROVIDERS: CharacterSheetProviderId[] = ['gpt', 'gemini', 'qwen', 'agent', 'doubao']
+const SUPPORTED_PROVIDERS: CharacterSheetProviderId[] = ['gpt', 'gemini', 'qwen', 'agent', 'doubao', 'agnes_cn', 'agnes_intl']
 
 interface RefImageItem {
   id: string
@@ -89,11 +89,11 @@ function TemplateMiniDiagram({ id }: { id: CharacterSheetTemplateId }) {
           <div className="rounded-[2px] bg-foreground/20" />
         </div>
         <div className="col-span-5 grid grid-cols-2 grid-rows-3 gap-0.5">
-          <div className="rounded-[2px] bg-primary/35" />
-          <div className="rounded-[2px] bg-primary/35" />
-          <div className="rounded-[2px] bg-primary/25" />
-          <div className="rounded-[2px] bg-primary/25" />
-          <div className="col-span-2 rounded-[2px] bg-primary/45" />
+          <div className="rounded-[2px] bg-foreground/30" />
+          <div className="rounded-[2px] bg-foreground/30" />
+          <div className="rounded-[2px] bg-foreground/20" />
+          <div className="rounded-[2px] bg-foreground/20" />
+          <div className="col-span-2 rounded-[2px] bg-foreground/40" />
         </div>
       </div>
     )
@@ -104,16 +104,16 @@ function TemplateMiniDiagram({ id }: { id: CharacterSheetTemplateId }) {
         <div className="rounded-[2px] bg-foreground/20" />
         <div className="rounded-[2px] bg-foreground/20" />
         <div className="rounded-[2px] bg-foreground/20" />
-        <div className="rounded-[2px] bg-primary/35" />
-        <div className="rounded-[2px] bg-primary/35" />
-        <div className="rounded-[2px] bg-primary/35" />
+        <div className="rounded-[2px] bg-foreground/30" />
+        <div className="rounded-[2px] bg-foreground/30" />
+        <div className="rounded-[2px] bg-foreground/30" />
       </div>
     )
   }
   if (id === 'studio') {
     return (
       <div className="grid h-10 w-15 shrink-0 grid-cols-12 gap-0.5 rounded-md border border-border/70 bg-muted/60 p-1">
-        <div className="col-span-5 rounded-[2px] bg-primary/40" />
+        <div className="col-span-5 rounded-[2px] bg-foreground/35" />
         <div className="col-span-7 grid grid-cols-3 gap-0.5">
           <div className="rounded-[2px] bg-foreground/20" />
           <div className="rounded-[2px] bg-foreground/20" />
@@ -124,16 +124,16 @@ function TemplateMiniDiagram({ id }: { id: CharacterSheetTemplateId }) {
   }
   return (
     <div className="grid h-10 w-15 shrink-0 grid-cols-12 gap-0.5 rounded-md border border-border/70 bg-muted/60 p-1">
-      <div className="col-span-3 rounded-[2px] bg-primary/35" />
+      <div className="col-span-3 rounded-[2px] bg-foreground/30" />
       <div className="col-span-6 grid grid-cols-3 gap-0.5">
         <div className="rounded-[2px] bg-foreground/20" />
         <div className="rounded-[2px] bg-foreground/20" />
         <div className="rounded-[2px] bg-foreground/20" />
       </div>
       <div className="col-span-3 grid grid-rows-3 gap-0.5">
-        <div className="rounded-[2px] bg-primary/25" />
-        <div className="rounded-[2px] bg-primary/25" />
-        <div className="rounded-[2px] bg-primary/25" />
+        <div className="rounded-[2px] bg-foreground/20" />
+        <div className="rounded-[2px] bg-foreground/20" />
+        <div className="rounded-[2px] bg-foreground/20" />
       </div>
     </div>
   )
@@ -410,7 +410,7 @@ function CharacterStudioPage() {
         title={t('角色卡创作台')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-white uppercase">
+            <span className="rounded-full bg-selected px-2 py-0.5 text-[10px] leading-none font-bold tracking-wide text-selected-foreground uppercase">
               NEW
             </span>
             <Button variant="outline" size="sm" asChild>
@@ -452,7 +452,7 @@ function CharacterStudioPage() {
                     onClick={() => updateDraft('template', tpl.id)}
                     className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition ${
                       active
-                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                        ? 'border-foreground bg-muted ring-1 ring-foreground'
                         : 'border-border/70 bg-background hover:border-foreground/30'
                     }`}
                   >
@@ -527,7 +527,7 @@ function CharacterStudioPage() {
             />
             <div
               className={`rounded-xl border border-dashed p-3 transition ${
-                isDragging ? 'border-primary bg-primary/5' : 'border-border/80 bg-background'
+                isDragging ? 'border-foreground bg-muted' : 'border-border/80 bg-background'
               }`}
             >
               {refs.length > 0 && (
@@ -537,7 +537,7 @@ function CharacterStudioPage() {
                       <img
                         src={item.url}
                         alt={item.name}
-                        className="aspect-3/4 w-full cursor-zoom-in object-cover"
+                        className="aspect-3/4 w-full cursor-zoom-in object-contain"
                         onClick={() => setZoomUrl(item.url)}
                       />
                       <button
@@ -622,7 +622,7 @@ function CharacterStudioPage() {
                     setCustomPrompt(null)
                     toast.success(t('已套用「{name}」设定模板', { name: t(preset.label) }))
                   }}
-                  className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border/70 transition hover:bg-primary hover:text-primary-foreground hover:ring-primary"
+                  className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border/70 transition hover:bg-selected hover:text-selected-foreground hover:ring-primary"
                 >
                   {t(preset.label)}
                 </button>
@@ -785,7 +785,7 @@ function CharacterStudioPage() {
                       onClick={() => void handlePromptLangChange(l)}
                       className={`rounded-md px-2 py-0.5 font-medium transition ${
                         draft.promptLang === l
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'bg-selected text-selected-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -844,7 +844,7 @@ function CharacterStudioPage() {
           </Section>
 
           {/* 吸底悬浮生成栏 */}
-          <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-2xl border border-border/80 bg-card/95 p-3 shadow-lg backdrop-blur-md">
+          <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-[32px] border border-border bg-card p-3">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
@@ -895,7 +895,7 @@ function CharacterStudioPage() {
             <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-2xl bg-background p-3 sm:min-h-[340px]">
               {isGenerating ? (
                 <div className="flex flex-col items-center gap-3 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-foreground">
                     <LoaderCircleIcon className="size-6 animate-spin" />
                   </div>
                   <div className="space-y-1">
@@ -991,13 +991,13 @@ function CharacterStudioPage() {
                       key={item.id}
                       onClick={() => setCurrentSheet(item)}
                       className={`group relative cursor-pointer overflow-hidden rounded-xl border bg-background p-1.5 transition ${
-                        active ? 'border-primary ring-1 ring-primary' : 'border-border/70 hover:border-foreground/30'
+                        active ? 'border-foreground ring-1 ring-foreground' : 'border-border/70 hover:border-foreground/30'
                       }`}
                     >
                       <img
                         src={item.imageUrl}
                         alt={item.draft.name}
-                        className="aspect-3/2 w-full rounded-lg object-cover"
+                        className="aspect-3/2 w-full rounded-lg object-contain"
                       />
                       <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5">
                         <span className="truncate text-[11px] font-semibold">
